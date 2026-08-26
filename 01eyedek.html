@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>libess - Anlık İş Bulma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#F6F7F9;
+--surface:#FFFFFF;
+--border:#E3E7EC;
+--text:#1E2A3A;
+--text-muted:#6B7785;
+--accent:#0D9488;
+--accent-dark:#0B7C72;
+--danger:#E11D48;
+--bright-green: #00E676;
+--radius:12px;
+--shadow:0 1px 3px rgba(16,24,40,0.06), 0 1px 2px rgba(16,24,40,0.04);
+}
+*{box-sizing:border-box;}
+body{
+margin:0;
+font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+background:var(--bg);
+color:var(--text);
+overflow-x: hidden;
+}
+.hidden{display:none !important;}
+
+/* --- İLK AÇILIŞ (LANDING / AUTH) SAYFASI --- */
+.landing-container {
+display: flex;
+min-height: 100vh;
+background: var(--surface);
+position: relative;
+}
+.landing-left {
+flex: 1.3;
+position: relative;
+padding: 60px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+background: var(--surface);
+}
+.landing-right {
+flex: 1;
+padding: 60px;
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+border-left: 3px solid #94A3B8;
+background: var(--bg);
+box-shadow: -4px 0 15px rgba(0,0,0,0.02);
+}
+.brand-logo {
+font-size: 2.2rem;
+font-weight: 800;
+color: var(--text);
+position: absolute;
+top: 40px;
+left: 60px;
+letter-spacing: -1px;
+z-index: 10;
+}
+
+.landing-title {
+font-size: 3.80rem;
+line-height: 1.4;
+font-weight: 800;
+margin: 0;
+color: var(--text);
+}
+.landing-title .highlight {
+color: var(--bright-green);
+border: 4px solid var(--bright-green);
+padding: 7.7px 23px;
+border-radius: 16px;
+display: inline-block;
+margin-bottom: 15px;
+text-shadow: 0 0 10px rgba(0, 230, 118, 0.2);
+font-size: 1.03em;
+transform: scale(1.01); 
+}
+
+.bulun-text {
+font-size: 1.035em; 
+}
+
+.landing-form-box {
+width: 100%;
+max-width: 558px;
+background: var(--surface);
+padding: 48px;
+border-radius: 22px;
+box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+display: flex;
+flex-direction: column;
+gap: 20px;
+transform: scale(0.92) translateY(-15px);
+transform-origin: center center;
+}
+
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@property --glow-color {
+  syntax: '<color>';
+  initial-value: #000000;
+  inherits: false;
+}
+
+#loginFormBox {
+border: 4px solid transparent;
+background: 
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    conic-gradient(from var(--border-angle), transparent 80%, var(--glow-color) 100%) border-box;
+animation: singleMovingLine 4s linear infinite;
+}
+
+@keyframes singleMovingLine {
+  0%   { --border-angle: 0deg;   --glow-color: #000000; }
+  25%  { --border-angle: 90deg;  --glow-color: #00E676; }
+  50%  { --border-angle: 180deg; --glow-color: #000000; }
+  75%  { --border-angle: 270deg; --glow-color: #00E676; }
+  100% { --border-angle: 360deg; --glow-color: #000000; }
+}
+
+.landing-form-title {
+font-size: 2.25rem;
+font-weight: 800;
+text-align: center;
+margin: 0 0 20px;
+line-height: 1.3;
+}
+.landing-input {
+padding: 18px 20px; border: 1px solid var(--border); border-radius: 13px;
+font-size: 1.18rem; font-family: inherit; color: var(--text); width: 100%;
+}
+.landing-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+.landing-btn {
+padding: 17px; background: var(--text); color: #fff; border: none; border-radius: 13px;
+font-weight: 700; font-size: 1.15rem; cursor: pointer; font-family: inherit; margin-top: 10px;
+}
+.landing-btn:hover { background: #000; }
+
+#loginSubmitBtn {
+    padding: 19px;
+    font-size: 1.25rem;
+    width: 100%;
+    margin: 10px auto 0;
+    background: #000;
+    color: #fff;
+    transition: background 0.3s, color 0.3s;
+}
+#loginSubmitBtn:hover {
+    background: var(--bright-green);
+    color: #0a3a1f;
+}
+
+#registerSubmitBtn {
+    background: #000; color: #fff; transition: background 0.3s, color 0.3s;
+}
+#registerSubmitBtn.active-filled {
+    background: var(--bright-green) !important; color: #0a3a1f !important;
+}
+
+.auth-footer {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-top: 10px;
+font-size: 0.95rem;
+width: 100%;
+}
+.auth-link {
+color: var(--accent);
+text-decoration: none;
+font-weight: 600;
+background: none;
+border: none;
+padding: 0;
+cursor: pointer;
+font-family: inherit;
+font-size: 0.95rem;
+}
+.auth-link:hover {
+text-decoration: underline;
+color: var(--accent-dark);
+}
+.error-text{color:var(--danger); font-size:0.95rem; min-height:1.1em; margin:0; text-align:center; font-weight: 600;}
+
+.simple-captcha-container {
+display: flex;
+align-items: center;
+gap: 12px;
+width: 100%;
+}
+.captcha-display {
+background: var(--bg);
+border: 1px solid var(--border);
+padding: 16px 18px;
+border-radius: 13px;
+font-size: 1.3rem;
+font-weight: 800;
+letter-spacing: 4px;
+user-select: none;
+color: var(--text);
+min-width: 100px;
+text-align: center;
+}
+.captcha-refresh-btn {
+background: none;
+border: none;
+font-size: 1.5rem;
+cursor: pointer;
+padding: 8px;
+transition: transform 0.3s ease;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+.captcha-refresh-btn:hover {
+transform: rotate(90deg);
+}
+.captcha-input {
+flex: 1;
+}
+
+/* HIZLI GİRİŞ KUTUSU */
+.quick-login-box {
+position: fixed; bottom: 24px; right: 24px;
+background: var(--surface); padding: 14px; border-radius: 12px;
+box-shadow: 0 8px 30px rgba(0,0,0,0.15); border: 1px solid var(--border);
+display: flex; flex-direction: column; align-items: center; gap: 8px;
+z-index: 1000; min-width: 160px;
+transform: scale(0.93);
+transform-origin: bottom right;
+}
+.quick-login-box p { margin: 0; font-weight: 800; color: var(--text); font-size: 0.92rem; text-align: center; }
+.quick-login-btn {
+background: #000; color: #fff; border: none; padding: 10px 14px;
+border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%;
+font-family: inherit; transition: background 0.3s, color 0.3s;
+font-size: 0.92rem;
+}
+.quick-login-btn:hover, .quick-login-btn:focus, .quick-login-btn:active {
+background: var(--bright-green); color: #0a3a1f;
+}
+
+.guest-login-top {
+position: absolute;
+top: 25px;
+right: 40px;
+padding: 11px 18px;
+background: var(--surface);
+color: var(--text);
+border: 1px solid #000000;
+border-radius: 10px;
+font-weight: 700;
+font-size: 0.935rem;
+cursor: pointer;
+box-shadow: var(--shadow);
+z-index: 100;
+transition: all 0.2s;
+}
+.guest-login-top:hover { background: #F1F5F9; }
+
+.delete-modal-overlay {
+position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+background: rgba(0, 0, 0, 0.65);
+backdrop-filter: blur(4px);
+z-index: 99999;
+display: flex; align-items: center; justify-content: center;
+padding: 20px;
+}
+.delete-modal-box {
+background: var(--surface);
+padding: 30px;
+border-radius: 24px;
+text-align: center;
+max-width: 480px;
+width: 100%;
+box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+border: 2px solid var(--border);
+animation: popIn 0.2s ease-out;
+}
+@keyframes popIn {
+from { transform: scale(0.85); opacity: 0; }
+to { transform: scale(1); opacity: 1; }
+}
+.delete-modal-box h2 {
+font-size: 1.85rem;
+font-weight: 800;
+color: var(--text);
+margin: 0 0 28px 0;
+line-height: 1.35;
+}
+.delete-modal-actions {
+display: flex;
+gap: 16px;
+width: 100%;
+}
+.modal-btn {
+flex: 1;
+padding: 16px;
+font-size: 1.2rem;
+font-weight: 800;
+border-radius: 14px;
+border: none;
+cursor: pointer;
+font-family: inherit;
+transition: transform 0.15s, opacity 0.15s, background 0.2s;
+}
+.modal-btn:active { transform: scale(0.96); }
+.modal-btn-yes {
+background: var(--danger);
+color: #ffffff;
+}
+.modal-btn-yes:hover { opacity: 0.9; }
+.modal-btn-no {
+background: #E2E8F0;
+color: #1E2A3A;
+}
+.modal-btn-no:hover { background: #CBD5E1; }
+
+/* --- ANA UYGULAMA DÜZENİ --- */
+.app-layout {
+display: flex; height: 100vh; width: 100vw; overflow: hidden;
+}
+
+.sidebar {
+width: 68px; background: var(--surface); border-right: 1px solid var(--border);
+display: flex; flex-direction: column; align-items: center; padding: 24px 0;
+transition: background 0.3s; z-index: 20;
+}
+.sidebar:hover { background: #F1F5F9; }
+.sidebar-nav {
+display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+height: 100%; width: 100%; opacity: 0; visibility: hidden;
+transform: translateY(10px); transition: all 0.3s ease;
+}
+.sidebar:hover .sidebar-nav { opacity: 1; visibility: visible; transform: translateY(0); }
+.sidebar-btn {
+background: none; border: none; padding: 10px; cursor: pointer;
+color: var(--text-muted); border-radius: 12px; transition: all 0.2s;
+display: flex; align-items: center; justify-content: center;
+}
+.sidebar-btn:hover { background: #E2E8F0; color: var(--text); }
+.sidebar-btn svg { width: 26px; height: 26px; }
+
+.sidebar-profile-container {
+position: relative; display: flex; flex-direction: column; align-items: center; width: 100%;
+}
+.sidebar-profile-btn {
+background: none; border: none; padding: 0; cursor: pointer; position: relative; z-index: 10;
+}
+.sidebar-avatar {
+width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+border: 2px solid #000; box-shadow: var(--shadow); transition: all 0.2s;
+}
+.sidebar-profile-btn:hover .sidebar-avatar {
+border-color: #333; transform: scale(1.05);
+}
+
+.more-options-btn {
+position: absolute; top: -35px; background: var(--text); color: #fff;
+padding: 6px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600;
+white-space: nowrap; cursor: pointer; opacity: 0; visibility: hidden;
+transition: all 0.2s; border: none; box-shadow: var(--shadow); z-index: 100; font-family: inherit;
+}
+.more-options-btn::after {
+content: ''; position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
+border-width: 4px 4px 0; border-style: solid; border-color: var(--text) transparent transparent transparent;
+}
+.sidebar-profile-container:hover .more-options-btn {
+opacity: 1; visibility: visible; top: -42px;
+}
+
+.logout-popup {
+position: absolute; top: -90px; left: 60px; 
+background: var(--surface); padding: 12px; border-radius: 12px;
+box-shadow: 0 8px 24px rgba(0,0,0,0.15); border: 1px solid var(--border);
+opacity: 0; visibility: hidden; transform: translateX(-10px); transition: all 0.2s; z-index: 200; white-space: nowrap;
+display: flex; flex-direction: column; gap: 8px;
+}
+.logout-popup.active { opacity: 1; visibility: visible; transform: translateX(0); }
+.logout-action-btn {
+background: #000; color: #fff; border: none; padding: 10px 16px;
+border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit;
+transition: background 0.3s, color 0.3s;
+}
+.logout-action-btn:hover { background: var(--bright-green); color: #0a3a1f; }
+
+.main-content {
+flex: 1; overflow-y: auto; position: relative; background: var(--bg);
+}
+
+.topbar{
+position:sticky; top:0; z-index:10; background:var(--surface);
+border-bottom:1px solid var(--border); padding:14px 20px;
+display:flex; align-items:center; justify-content:space-between;
+}
+.brand-text { font-weight: 800; font-size: 1.2rem; margin-right: 15px; letter-spacing: -0.5px; }
+.profile-info{display:flex; align-items:center; gap:12px;}
+.avatar{width:44px; height:44px; border-radius:50%; object-fit:cover; border:1px solid var(--border); background:#fff;}
+.profile-text{display:flex; flex-direction:column; line-height:1.3;}
+.username{font-weight:600; font-size:0.95rem;}
+.location{font-size:0.8rem; color:var(--text-muted);}
+
+.container{max-width:640px; margin:0 auto; padding:24px 20px 110px;}
+.post-container { max-width: 500px; margin: 40px auto; padding: 20px; }
+
+#nearestBtn {
+width:100%; padding:15px 18px; 
+background: #000;
+color: #fff; 
+border:none;
+border-radius:var(--radius); font-size:1rem; font-weight:700; cursor:pointer;
+box-shadow:var(--shadow); font-family:inherit;
+transition: background 0.3s, color 0.3s;
+}
+#nearestBtn:hover { 
+background: var(--bright-green);
+color: #0a3a1f; 
+}
+
+.cta-btn{
+width:100%; padding:15px 18px; background:var(--accent); color:#fff; border:none;
+border-radius:var(--radius); font-size:1rem; font-weight:700; cursor:pointer;
+box-shadow:var(--shadow); font-family:inherit;
+}
+.cta-btn:hover{background:var(--accent-dark);}
+
+#guestGoToRegisterBtn1 {
+background: #000; color: #fff; transition: background 0.3s, color 0.3s;
+}
+#guestGoToRegisterBtn1:hover {
+background: var(--bright-green); color: #0a3a1f;
+}
+
+.nearest-msg{margin-top:10px; font-size:0.86rem; color:var(--text-muted); min-height:1.2em;}
+
+section h2{font-size:1.05rem; font-weight:700; margin:32px 0 14px;}
+
+.post-form-section{
+background:var(--surface); padding:24px; border-radius:16px;
+border:1px solid var(--border); box-shadow:var(--shadow);
+}
+.post-form-section form{
+display:flex; flex-direction:column; gap:12px;
+}
+.post-form-section h1 { font-size: 1.6rem; text-align: center; margin-top: 0; margin-bottom: 20px;}
+input[type=text], input[type=number], input[type=date], input[type=password], input[type=email], input[type=tel], textarea{
+padding:12px 14px; border:1px solid var(--border); border-radius:8px;
+font-size:0.95rem; font-family:inherit; color:var(--text); width:100%;
+}
+input:focus, textarea:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent);}
+
+.post-form-section button[type=submit] {
+    padding: 14px; background: #000; color: #fff; border: none; border-radius: 8px;
+    font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 8px; font-family: inherit;
+    transition: background 0.3s, color 0.3s, opacity 0.3s;
+}
+.post-form-section button[type=submit]:disabled { background: #9ca3af; cursor: not-allowed; opacity: 0.7; color: #fff; }
+.post-form-section button[type=submit]:not(:disabled) {
+    background: var(--bright-green); color: #0a3a1f;
+}
+
+.suggestions-box {
+position: absolute; top: 100%; left: 0; right: 0; background: #fff;
+border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px;
+box-shadow: var(--shadow); z-index: 100; max-height: 180px; overflow-y: auto;
+}
+.suggestion-item {
+padding: 10px 14px; font-size: 0.88rem; cursor: pointer;
+border-bottom: 1px solid var(--bg); color: var(--text); font-weight: 500;
+}
+.suggestion-item:last-child { border-bottom: none; }
+.suggestion-item:hover { background: #E8F5E9; color: #000; }
+
+.job-list{display:flex; flex-direction:column; gap:12px;}
+.job-card{
+background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+padding:16px; box-shadow:var(--shadow); position:relative; display:flex; gap:16px; align-items: flex-start;
+}
+.job-card.near{border-color:var(--accent); box-shadow:0 0 0 2px rgba(13,148,136,0.15);}
+
+.job-card-profile {
+display: flex; flex-direction: column; align-items: center; width: 75px; flex-shrink: 0; text-align: center;
+transition: transform 0.2s ease;
+}
+.job-card-profile:hover {
+transform: scale(1.05);
+}
+.job-card-avatar {
+width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+border: 2px solid #000; margin-bottom: 6px; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.job-card-author-name {
+font-size: 0.75rem; font-weight: 600; color: var(--text); word-break: break-word; line-height: 1.2;
+}
+
+.job-card-content { flex: 1; min-width: 0; }
+
+.job-card .badge{
+display:inline-block; font-size:0.75rem; padding:4px 10px; border-radius:20px; font-weight:700;
+}
+.job-card .badge.success { background:var(--bright-green); color:#0a3a1f; }
+.job-card .badge.warning { background:#94A3B8; color:#fff; }
+
+@keyframes blinkNewJob {
+    0%, 45% { background: #000; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+    50%, 95% { background: var(--bright-green); color: #fff; box-shadow: 0 2px 6px rgba(0, 230, 118, 0.25); }
+    100% { background: #000; color: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+}
+
+.new-job-badge {
+display: inline-block;
+padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 800;
+animation: blinkNewJob 8s infinite;
+}
+
+.job-card h3{margin:0 0 8px; font-size:1.05rem; padding-right:50px;}
+.job-card p{margin:4px 0; font-size:0.87rem; color:var(--text-muted);}
+
+.job-card-footer {
+display: flex; justify-content: space-between; align-items: center; margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px;
+}
+
+.job-details-btn {
+background: var(--text); color: #fff; border: none; padding: 6px 14px; border-radius: 8px;
+font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: background 0.2s;
+}
+.job-details-btn:hover { background: var(--bright-green); color: #0a3a1f; }
+
+.job-card .job-time {
+font-size: 0.75rem; color: var(--text-muted); font-style: italic;
+}
+.job-card .delete-btn{
+position:absolute; top:14px; right:14px; background:none; border:none;
+color:var(--danger); cursor:pointer; font-size:0.85rem; font-weight:700; font-family:inherit;
+}
+.job-card .delete-btn:hover{text-decoration:underline;}
+
+.empty-msg{color:var(--text-muted); font-size:0.95rem; text-align: center; padding: 20px;}
+
+.fab {
+position: fixed; bottom: 18px; right: 20px;
+background: transparent; color: var(--text-muted); border: none;
+font-size: 0.85rem; font-weight: 600; cursor: pointer;
+z-index: 50; font-family: inherit; text-decoration: underline;
+transition: color 0.2s; padding: 0;
+}
+.fab:hover { color: var(--text); }
+
+.profile-page-container {
+max-width: 500px; margin: 40px auto; padding: 30px;
+background: var(--surface); border-radius: 16px;
+box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.profile-page-container h1 { font-size: 1.6rem; margin-top: 0; margin-bottom: 24px; text-align: center; }
+.profile-page-container label { display: block; font-size: 0.85rem; font-weight: 700; margin: 16px 0 6px; }
+.profile-avatar-edit { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 20px; }
+.profile-avatar-edit img { width: 90px; height: 90px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border); }
+
+.public-profile-container {
+max-width: 640px; margin: 0 auto; padding: 40px 20px 110px;
+}
+.public-profile-header {
+display: flex; flex-direction: column; align-items: center; text-align: center;
+background: var(--surface); padding: 35px 20px; border-radius: 20px;
+box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 28px;
+}
+.public-profile-avatar {
+width: 100px; height: 100px; border-radius: 50%; object-fit: cover;
+border: 4px solid #000; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 12px;
+}
+.public-profile-name { font-size: 1.6rem; font-weight: 800; margin: 0 0 2px 0; color: var(--text); }
+.public-profile-username { font-size: 0.95rem; color: var(--text-muted); font-weight: 600; margin: 0 0 8px 0; }
+.public-profile-location { font-size: 0.95rem; color: var(--text-muted); margin: 0; font-weight: 500; }
+
+.save-btn, #saveGuestLocationBtn { 
+    width: 100%; padding: 14px; 
+    background: #000; color: #fff; 
+    border: none; border-radius: 8px; 
+    font-weight: 800; font-size: 1rem; cursor: pointer; font-family: inherit; margin-top: 24px;
+    transition: background 0.3s, color 0.3s;
+}
+.save-btn:hover, #saveGuestLocationBtn:hover, #saveGuestLocationBtn.active-typing { 
+    background: var(--bright-green) !important; color: #0a3a1f !important; 
+}
+
+.profile-jobs-container {
+margin-top: 35px; padding-top: 25px; border-top: 1px solid var(--border);
+}
+.profile-jobs-container h2 {
+font-size: 1.25rem; margin-top: 0; margin-bottom: 15px; text-align: center;
+}
+.profile-jobs-container .job-card { padding: 15px; margin-bottom: 10px; }
+.profile-jobs-container .job-card h3 { padding-right: 40px; margin-bottom: 4px; }
+.view-count {
+margin-top: 8px !important; color: var(--accent) !important;
+font-weight: 700; font-size: 0.9rem !important; display: flex; align-items: center; gap: 5px;
+}
+
+#verifyEmailBtn {
+background-color: #000 !important; color: #fff !important; transition: background-color 0.2s ease, color 0.2s;
+}
+#verifyEmailBtn:hover { background-color: var(--bright-green) !important; color: #0a3a1f !important; }
+#verifyEmailBtn:active { background-color: var(--text) !important; }
+
+.feedback-container { max-width:640px; margin:0 auto; padding:40px 20px; }
+.back-btn{background:none; border:none; color:var(--text-muted); font-size:0.95rem; font-weight:600; cursor:pointer; padding:0; margin-bottom:20px; font-family:inherit;}
+.back-btn:hover{color:var(--accent); text-decoration: underline;}
+.feedback-container h2 { font-size: 1.4rem; margin-bottom: 18px; margin-top: 0; }
+
+.feedback-section textarea {
+    width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px;
+    font-family: inherit; font-size: 0.95rem; color: var(--text); resize: vertical; min-height: 140px; margin-bottom: 12px;
+}
+.feedback-section textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.feedback-msg { margin-top: 10px; font-size: 0.9rem; font-weight: 600; min-height: 1.2em; text-align: center; }
+
+#sendFeedbackBtn {
+    background: #000;
+    color: #fff;
+    transition: background 0.3s ease, color 0.3s ease;
+}
+#sendFeedbackBtn.active-typing {
+    background: var(--bright-green) !important;
+    color: #0a3a1f !important;
+}
+
+.page-view { display: none; }
+.page-view.active { display: block; }
+
+.mobile-bottom-title {
+    display: none;
+}
+
+/* PC GÖRÜNÜMÜ VARSAYILANLARI */
+@media (min-width: 901px) {
+    body { min-width: 900px; }
+    .app-layout { min-height: 100vh; }
+    .main-content { min-width: 0; }
+}
+
+/* =========================================================
+   SADECE MOBİL TASARIM DÜZENLEMELERİ (MAX-WIDTH: 900PX)
+   ========================================================= */
+@media (max-width: 900px) {
+    html, body {
+        width: 100%;
+        min-height: 100%;
+        margin: 0;
+        overflow-x: hidden;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body { background: var(--bg); }
+
+    button, input, textarea { -webkit-tap-highlight-color: transparent; }
+
+    /* LOGO: En sol üstte, biraz altta */
+    .brand-logo {
+        position: absolute !important;
+        top: 40px !important;
+        left: 30px !important;
+        transform: none !important;
+        font-size: 2.2rem !important;
+        font-weight: 800 !important;
+        letter-spacing: -1px !important;
+        z-index: 1000;
+    }
+
+    /* Orijinal başlık mobilde gizlenir */
+    .landing-title, .bulun-text, .highlight {
+        display: none !important;
+    }
+    .landing-left {
+        display: none !important;
+    }
+
+    /* Giriş Yap Kısmı - Tık üste taşındı */
+    .landing-container {
+        flex-direction: column;
+        min-height: 100vh;
+        padding-top: 195px;
+        background: var(--bg);
+        position: relative;
+    }
+
+    .landing-right {
+        width: 100%;
+        flex: none;
+        min-height: 50vh;
+        padding: 10px 16px 20px;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        justify-content: flex-start;
+    }
+
+    .landing-form-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 50vh;
+        padding: 10px 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        transform: none !important;
+        animation: none !important;
+    }
+
+    #loginFormBox {
+        border: none !important;
+        background: transparent !important;
+        animation: none !important;
+    }
+
+    .landing-form-title {
+        font-size: 1.45rem;
+        line-height: 1.25;
+        margin-bottom: 12px;
+    }
+
+    .landing-input {
+        padding: 14px;
+        font-size: 1rem;
+        min-height: 48px;
+        border-radius: 11px;
+    }
+
+    .landing-btn, #loginSubmitBtn {
+        min-height: 48px;
+        padding: 14px 16px;
+        font-size: 1rem;
+        border-radius: 11px;
+    }
+
+    .auth-footer {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+        font-size: .86rem;
+    }
+
+    /* MİSAFİR GİRİŞ BUTONU */
+    .guest-login-top {
+        position: absolute !important;
+        top: 20px !important;
+        right: 16px !important;
+        padding: 8px 12px !important;
+        font-size: 0.8rem !important;
+        border-radius: 9px !important;
+        width: auto !important;
+        text-align: center;
+        box-shadow: var(--shadow) !important;
+        white-space: nowrap;
+        z-index: 1002;
+    }
+
+    /* Sol Üstte %25 Büyütülmüş Başlık */
+    .mobile-bottom-title {
+        display: block !important;
+        position: absolute;
+        top: 85px;
+        bottom: auto;
+        left: 20px;
+        z-index: 1000;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+    .mobile-bottom-title .highlight {
+        display: inline-block !important;
+        color: var(--bright-green);
+        border: 2px solid var(--bright-green);
+        padding: 5px 12.5px;
+        border-radius: 12.5px;
+        margin-bottom: 4px;
+        text-shadow: 0 0 8px rgba(0, 230, 118, 0.2);
+        font-size: 1.025rem !important;
+    }
+    .mobile-bottom-title .bulun-text {
+        display: inline !important;
+        color: #000;
+        font-size: 1.25rem !important;
+        margin-left: 2.5px;
+    }
+
+    /* ANA UYGULAMA - MOBİL DÜZENLERİ */
+    .app-layout {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100svh;
+        min-height: 100svh;
+        overflow: hidden;
+        background: var(--bg);
+    }
+
+    .sidebar {
+        order: 2;
+        position: fixed;
+        left: 0; right: 0; bottom: 0; top: auto;
+        width: 100%; height: 64px;
+        padding: 0; border: 0;
+        border-top: 1px solid var(--border);
+        background: rgba(255,255,255,.96);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        z-index: 9990;
+        box-shadow: 0 -6px 24px rgba(16,24,40,.08);
+    }
+
+    .sidebar-nav {
+        width: 100%; height: 100%;
+        opacity: 1; visibility: visible; transform: none;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        align-items: center; justify-items: center;
+    }
+
+    .sidebar-btn, .sidebar-profile-container { width: 100%; height: 100%; }
+    .sidebar-btn { padding: 0; border-radius: 0; color: var(--text-muted); }
+    .sidebar-btn svg { width: 25px; height: 25px; }
+
+    .sidebar-profile-container { display: flex; align-items: center; justify-content: center; }
+    .sidebar-profile-btn { width: 44px; height: 44px; }
+    .sidebar-avatar { width: 38px; height: 38px; border-width: 1.5px; }
+
+    .more-options-btn { display: none !important; }
+    .logout-popup {
+        display: flex !important;
+        position: absolute;
+        top: auto !important;
+        bottom: 75px !important;
+        left: 50% !important;
+        transform: translateX(-50%) translateY(10px) !important;
+    }
+    .logout-popup.active {
+        transform: translateX(-50%) translateY(0) !important;
+    }
+
+    /* HIZLI GİRİŞ KUTUSU MOBİL BÜYÜTME (%8-10) */
+    .quick-login-box {
+        bottom: 80px !important;
+        right: 16px !important;
+        transform: scale(0.83) !important;
+        transform-origin: bottom right !important;
+        z-index: 10000 !important;
+    }
+
+    .main-content {
+        order: 1;
+        width: 100%;
+        height: calc(100svh - 64px);
+        overflow-x: hidden;
+        overflow-y: auto;
+        background: var(--bg);
+        padding-bottom: 0;
+    }
+
+    #postJobView.active {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100svh - 64px);
+    }
+
+    .topbar {
+        position: sticky; top: 0; height: 62px;
+        padding: 9px 14px;
+        border-bottom: 1px solid var(--border);
+        z-index: 100;
+        background: rgba(255,255,255,.94);
+        backdrop-filter: blur(16px);
+    }
+
+    .profile-info { width: 100%; gap: 9px; }
+    .brand-text { margin-right: auto; font-size: 1.15rem; }
+    .avatar { width: 36px; height: 36px; }
+    .profile-text { max-width: 145px; overflow: hidden; }
+    .username { font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .location { font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .container { width: 100%; max-width: none; margin: 0; padding: 14px 12px 88px; }
+    #nearestBtn { min-height: 48px; padding: 12px 14px; border-radius: 12px; font-size: .93rem; }
+    .job-list { gap: 10px; }
+    .job-card { width: 100%; padding: 13px; gap: 11px; border-radius: 14px; }
+    .job-card-profile { width: 50px; min-width: 50px; }
+    .job-card-avatar { width: 42px; height: 42px; }
+    .job-card-author-name { font-size: .66rem; }
+    .job-card h3 { font-size: .95rem; padding-right: 35px; }
+    .job-card p { font-size: .76rem; }
+    .fab { right: 12px; bottom: 74px; font-size: .76rem; z-index: 9980; }
+
+    .post-container, .profile-page-container, .public-profile-container, .feedback-container {
+        width: 100%; max-width: 500px; margin: auto; padding: 18px 12px 88px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div id="bigDeleteModal" class="delete-modal-overlay hidden">
+    <div class="delete-modal-box">
+        <h2>İlanı silmek istiyor musunuz?</h2>
+        <div class="delete-modal-actions">
+            <button id="modalDeleteYesBtn" class="modal-btn modal-btn-yes">Evet</button>
+            <button id="modalDeleteNoBtn" class="modal-btn modal-btn-no">Hayır</button>
+        </div>
+    </div>
+</div>
+
+<div id="jobDetailsModal" class="delete-modal-overlay hidden">
+    <div class="delete-modal-box" style="text-align:left; max-width:500px;">
+        <h2 id="detailsModalTitle" style="font-size:1.4rem; margin-bottom:15px; text-align:left;">İlan Detayları</h2>
+        <div style="margin-bottom:12px;">
+            <strong>Saatlik Ücret:</strong> <span id="detailsModalHourlyRate" style="color:var(--accent); font-weight:700;"></span> TL
+        </div>
+        <div style="margin-bottom:20px;">
+            <strong>İş Açıklaması:</strong>
+            <p id="detailsModalDescription" style="background:var(--bg); padding:10px; border-radius:8px; margin-top:5px; font-size:0.9rem; color:var(--text); white-space:pre-wrap;"></p>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button id="modalMessageEmployerBtn" class="modal-btn" style="background:var(--bright-green); color:#0a3a1f; font-size:0.95rem; padding:12px;">İşverene Mesaj At</button>
+            <button id="modalCloseDetailsBtn" class="modal-btn modal-btn-no" style="font-size:0.95rem; padding:12px; flex:0 0 auto;">Kapat</button>
+        </div>
+    </div>
+</div>
+
+<div id="landingPage" class="landing-container">
+    <button id="guestLoginBtn" class="guest-login-top">👤 Hesap olmadan devam et</button>
+
+    <div class="brand-logo">lib<span style="color: var(--bright-green);">ess</span></div>
+    
+    <div class="landing-left">
+        <h1 class="landing-title">
+            <span class="highlight">En Yakın</span><br>
+            İşleri <span class="bulun-text">Bulun.</span>
+        </h1>
+    </div>
+    
+    <div class="landing-right">
+        <div class="landing-form-box" id="loginFormBox">
+            <h2 class="landing-form-title">Hesabınıza Giriş Yapın</h2>
+            
+            <input type="email" id="loginAccount" class="landing-input" placeholder="E-posta Adresiniz">
+            <input type="password" id="loginPassword" class="landing-input" placeholder="Şifreniz">
+            <p class="error-text" id="loginError"></p>
+
+            <button class="landing-btn" id="loginSubmitBtn">Giriş Yap</button>
+            
+            <div class="auth-footer">
+                <button class="auth-link" id="toRegisterBtn">Kayıt Ol</button>
+                <button class="auth-link" id="toForgotBtn">Şifremi Unuttum</button>
+            </div>
+        </div>
+
+        <div class="landing-form-box hidden" id="registerFormBox">
+            <h2 class="landing-form-title">Hesap Oluştur</h2>
+
+            <input type="text" id="regName" class="landing-input" placeholder="Adınız Soyadınız">
+            <input type="text" id="regUsername" class="landing-input" placeholder="Kullanıcı Adı (7-9 Karakter)" minlength="7" maxlength="9">
+            <input type="email" id="regEmail" class="landing-input" placeholder="E-posta Adresiniz">
+            
+            <input type="password" id="regPassword" class="landing-input" placeholder="Şifreniz">
+            <input type="password" id="regPasswordConfirm" class="landing-input" placeholder="Şifrenizi Tekrar Girin">
+            
+            <div class="simple-captcha-container">
+                <span id="captchaDisplay" class="captcha-display">1234</span>
+                <button type="button" id="simpleCaptchaRefreshBtn" class="captcha-refresh-btn" title="Sayıyı Yenile">🔄</button>
+                <input type="text" id="simpleCaptchaInput" class="landing-input captcha-input" placeholder="Yandaki sayıyı girin" maxlength="4">
+            </div>
+            <p id="captchaStatusMsg" style="font-size: 0.85rem; margin-top: -10px; font-weight: 600; text-align: left;"></p>
+            
+            <p class="error-text" id="registerError"></p>
+
+            <button class="landing-btn" id="registerSubmitBtn">Kayıt İşlemini Tamamlayın</button>
+            
+            <div class="auth-footer">
+                <button class="auth-link" id="toLoginBtn">Zaten hesabım var, Giriş Yap</button>
+            </div>
+        </div>
+
+        <div class="landing-form-box hidden" id="forgotFormBox">
+            <h2 class="landing-form-title">Şifremi Unuttum</h2>
+            
+            <div id="forgotStep1" style="display:flex; flex-direction:column; gap:15px; width:100%;">
+                <p style="font-size:0.95rem; color:var(--text-muted); text-align:center; margin:0;">Hesabınızı bulmak için E-posta adresinizi girin.</p>
+                <input type="email" id="forgotIdentifier" class="landing-input" placeholder="E-posta Adresiniz">
+                <button class="landing-btn" id="forgotSendCodeBtn">Şifre Sıfırlama için Kod Gönder</button>
+            </div>
+            
+            <div id="forgotStep2" class="hidden" style="display:flex; flex-direction:column; gap:15px; width:100%;">
+                <p id="forgotEmailInfo" style="font-size:0.95rem; color:var(--bright-green); text-align:center; margin:0; font-weight:700;"></p>
+                <input type="text" id="forgotCodeInput" class="landing-input" placeholder="E-postaya Gelen 4 Haneli Kod" maxlength="4">
+                <input type="password" id="forgotNewPassword" class="landing-input" placeholder="Yeni Şifreniz (İsteğe Bağlı)">
+                
+                <button class="landing-btn" id="forgotResetBtn" style="background:var(--accent);">Kodu Doğrula ve Giriş Yap</button>
+            </div>
+            
+            <p class="error-text" id="forgotError"></p>
+            
+            <div class="auth-footer">
+                <button class="auth-link" id="forgotToLoginBtn">Giriş Ekranına Dön</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBİL İÇİN SOL ÜSTTEKİ BAŞLIK -->
+    <div class="mobile-bottom-title">
+        <span class="highlight">En Yakın</span><br>
+        <span class="bulun-text">İşleri Bulun.</span>
+    </div>
+</div>
+
+<div class="quick-login-box hidden" id="quickLoginBox">
+    <div id="quickLoginList" style="display:flex; flex-direction:column; gap:8px; width:100%;"></div>
+</div>
+
+<div id="appLayout" class="app-layout hidden">
+    <aside class="sidebar" title="Menü">
+        <div class="sidebar-nav">
+            <button class="sidebar-btn" id="sidebarPostBtn" title="İlan Ver">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+            </button>
+            
+            <button class="sidebar-btn" id="sidebarHomeBtn" title="Ana Sayfa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </button>
+
+            <button class="sidebar-btn" id="sidebarMessagesBtn" title="Mesajlar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+            </button>
+            
+            <div class="sidebar-profile-container">
+                <div class="logout-popup" id="logoutPopup">
+                    <button class="logout-action-btn" id="logoutActionBtn">Hesaptan Çıkış Yap</button>
+                    <button class="logout-action-btn hidden" id="popupRegisterBtn" style="background: var(--accent); color: white;">Kayıt Ol</button>
+                </div>
+                <button class="more-options-btn" id="moreOptionsBtn">Daha fazla seçenek</button>
+                
+                <button class="sidebar-profile-btn" id="sidebarProfileBtn" title="Profiline Git">
+                    <img id="sidebarAvatar" class="sidebar-avatar" src="" alt="Profil">
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        
+        <div id="homeView" class="page-view active">
+            <header class="topbar">
+                <div class="profile-info">
+                    <span class="brand-text">lib<span style="color: var(--bright-green);">ess</span></span>
+                    <img id="profileAvatar" class="avatar" src="">
+                    <div class="profile-text">
+                        <span id="profileUsername" class="username"></span>
+                        <span id="profileLocation" class="location"></span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="container">
+                <button id="nearestBtn">📍 Konumuma Yakın İş İlanları</button>
+                <p class="nearest-msg" id="nearestMsg"></p>
+
+                <section class="listings-section" style="margin-top: 24px;">
+                    <h2 id="jobSectionTitle" style="margin-top: 0;">Genel İş İlanları</h2>
+                    <div class="job-list" id="jobList"></div>
+                </section>
+            </div>
+            
+            <button class="fab" id="fabBtn" title="Geri Bildirim Gönder">Geri Bildirim</button>
+        </div>
+
+        <div id="postJobView" class="page-view">
+            <div class="post-container">
+                <section class="post-form-section hidden" id="postJobGuestWarning" style="text-align:center; padding: 40px 20px;">
+                    <h1 style="margin-top: 0; margin-bottom: 20px;">Lütfen Hesap Oluşturun.</h1>
+                    <p style="color: var(--text-muted); line-height: 1.5; margin-bottom: 20px;">İlan Verebilmek İçin Lütfen Hesap Oluşturun.</p>
+                    <button class="cta-btn" id="guestGoToRegisterBtn1">Kayıt Ol</button>
+                </section>
+
+                <section class="post-form-section hidden" id="postJobNotAllowed" style="text-align:center; padding: 40px 20px;">
+                    <h1 style="margin-top: 0; margin-bottom: 20px;"><span style="color: black;">Lütfen</span> <span style="color: red;">E-Postanızı</span> <span style="color: black;">Doğrulayın.</span></h1>
+                    <p style="color: var(--text-muted); line-height: 1.5; margin-bottom: 20px;">İlan verebilmeniz için güvenlik gereği profilinizde Doğrulanmış, Bir E-Posta Adresi Olmalıdır. E-Posta Doğrulayın.</p>
+                    <button class="cta-btn" id="goToProfileToVerifyBtn">Profile Git</button>
+                </section>
+
+                <section class="post-form-section" id="postJobAllowed">
+                    <h1> İlan Ver</h1>
+                    <form id="jobForm">
+                        <input type="text" id="jobDesc" placeholder="İş (Örn: Garson)" maxlength="18" required>
+                        
+                        <div style="position: relative; width: 100%;">
+                            <input type="text" id="jobAddress" placeholder="İş yerinin tam adresi (örn. Parseller, Bağcılar)" autocomplete="off" title="Lütfen doğru adres giriniz. Yazarken Bağcılar Parseller adresleri önerilecektir." required style="margin-bottom:0;">
+                            <div id="addressSuggestions" class="suggestions-box hidden"></div>
+                        </div>
+
+                        <input type="number" id="jobHourlyRate" placeholder="Saatlik Ücret (TL)" required min="0">
+                        <textarea id="jobDescription" placeholder="İş Açıklaması" rows="3" required style="padding:12px 14px; border:1px solid var(--border); border-radius:8px; font-size:0.95rem; font-family:inherit; color:var(--text); width:100%; resize:vertical;"></textarea>
+
+                        <button type="submit" id="publishJobBtn" disabled>İlanı Yayınla</button>
+                        <p class="error-text" id="jobFormError" style="margin-top:8px;"></p>
+                    </form>
+                </section>
+            </div>
+        </div>
+
+        <div id="messagesView" class="page-view">
+            <div class="container" style="max-width: 600px; padding-bottom: 110px;">
+                <h2 style="margin-top:0; margin-bottom:15px;">Mesajlarım</h2>
+                <div id="conversationsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+                <div id="chatBoxContainer" class="hidden" style="margin-top:20px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:15px;">
+                    <button id="backToConversationsBtn" class="back-btn" style="margin-bottom:10px;">← Mesajlara Dön</button>
+                    <h3 id="chatHeaderTitle" style="margin:0 0 15px 0; font-size:1.1rem; border-bottom:1px solid var(--border); padding-bottom:8px;"></h3>
+                    <div id="chatMessagesList" style="max-height:300px; min-height:150px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:12px; padding:8px; background:var(--bg); border-radius:8px;"></div>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="chatInput" placeholder="Mesajınızı yazın..." style="flex:1;">
+                        <button id="sendChatMsgBtn" class="landing-btn" style="margin-top:0; padding:10px 16px; background:#000; color:#fff;">Gönder</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="profileView" class="page-view">
+            <div class="post-form-section profile-page-container hidden" id="guestProfileView" style="text-align:center; padding: 40px 20px;">
+                <h1 style="margin-top: 0; margin-bottom: 10px;">Lütfen Hesap Oluşturun.</h1>
+                <p style="color: var(--text-muted); margin-bottom: 30px; font-weight: 500;">İlan Verebilmek İçin Lütfen Hesap Oluşturun.</p>
+                
+                <div style="text-align: left;">
+                    <label>Konum <span style="font-size: 0.78rem; font-weight: normal; color: var(--text-muted);">(Yakın İşleri görebilmek için)</span></label>
+                    <input type="text" id="guestLocationInput" placeholder="örn. Parseller, Bağcılar">
+                    <p class="error-text" id="guestLocationError" style="margin-top: 6px;"></p>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">* Mesafe ölçümü Yapılabilmesi İçin Konum Gereklidir.</p>
+                    <button class="save-btn" id="saveGuestLocationBtn" style="margin-top: 15px;">Konumumu Kaydet</button>
+                </div>
+                
+                <button class="save-btn" id="guestLogoutBtn" style="margin-top: 12px; background: #000; color: #fff;">Çıkış Yap</button>
+            </div>
+
+            <div class="profile-page-container" id="registeredProfileView">
+                <h1>Profil Bilgileri</h1>
+                <div class="profile-avatar-edit">
+                    <img id="editAvatarPreview" src="">
+                    <input type="file" id="editAvatarInput" accept="image/*" style="font-size:0.8rem;">
+                </div>
+
+                <label>Tam Adınız</label>
+                <input type="text" id="editName" placeholder="Ad Soyad">
+
+                <label>Kullanıcı Adı (7-9 Karakter)</label>
+                <input type="text" id="editUsername" placeholder="Kullanıcı Adı" minlength="7" maxlength="9">
+
+                <label>E-posta Adresi (Giriş yapmak ve Şifre Sıfırlamak için zorunludur)</label>
+                <div style="display:flex; gap:10px;">
+                    <input type="email" id="editEmail" placeholder="E-posta adresiniz" style="flex:1;">
+                    <button id="verifyEmailBtn" class="landing-btn" style="margin-top:0; padding:12px 16px; font-size:0.9rem;">Doğrula</button>
+                </div>
+                <p id="emailVerifyStatus" style="font-size:0.8rem; margin-top:6px; font-weight:600;"></p>
+
+                <div id="emailVerifyGroup" class="hidden" style="display:flex; gap:10px; margin-top:10px;">
+                    <input type="text" id="editEmailCode" placeholder="Doğrulama Kodu (Test: 1234)" style="flex:1;">
+                    <button id="confirmEmailCodeBtn" class="landing-btn" style="margin-top:0; padding:12px 16px; font-size:0.9rem; background-color: #000; color: #fff;">Onayla</button>
+                </div>
+
+                <label>Konum (İsteğe bağlı)</label>
+                <input type="text" id="editLocation" placeholder="örn. Parseller, Bağcılar">
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">* Mesafe ölçümü Yapılabilmesi İçin Konum Gereklidir.</p>
+
+                <p class="error-text" id="editProfileError" style="margin-top:10px;"></p>
+                <button class="save-btn" id="saveProfileBtn">Değişiklikleri Kaydet</button>
+                
+                <div class="profile-jobs-container">
+                    <h2>Yayınladığım İlanlarım</h2>
+                    <div id="profileJobList" class="job-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="userPublicProfileView" class="page-view">
+            <div class="public-profile-container">
+                <button class="back-btn" id="backFromPublicProfileBtn">← Ana Sayfaya Dön</button>
+                <div class="public-profile-header">
+                    <img id="publicProfileAvatar" class="public-profile-avatar" src="" alt="Profil">
+                    <h2 id="publicProfileName" class="public-profile-name"></h2>
+                    <p id="publicProfileUsername" class="public-profile-username"></p>
+                    <p id="publicProfileLocation" class="public-profile-location"></p>
+                </div>
+                <section class="listings-section">
+                    <h2 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 16px; margin-top:0;">Yayınladığı Tüm İlanlar</h2>
+                    <div class="job-list" id="publicProfileJobList"></div>
+                </section>
+            </div>
+        </div>
+
+        <div id="feedbackView" class="page-view">
+            <div class="feedback-container">
+                <button class="back-btn" id="backFromFeedbackBtn">← Ana Sayfaya Dön</button>
+                <div class="feedback-section">
+                    <h2>Geri Bildirim Gönder</h2>
+                    <textarea id="feedbackText" placeholder="Mesajınızı buraya yazın..."></textarea>
+                    <button class="cta-btn" id="sendFeedbackBtn">Gönder</button>
+                    <p class="feedback-msg" id="feedbackMsg"></p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    
+const SUPABASE_URL = 'https://nalhqrnkatdolbkamugk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_zIKdrVI0lSeQNInL76fk6A_XpcbAcUI';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const defaultAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(
+"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#CBD5E1'/><circle cx='50' cy='38' r='18' fill='#FFFFFF'/><ellipse cx='50' cy='86' rx='32' ry='24' fill='#FFFFFF'/></svg>"
+);
+
+const parselAddresses = [
+    "Mimar Sinan Caddesi, Parseller, Bağcılar, İstanbul",
+    "Karacaoğlan Caddesi, Parseller, Bağcılar, İstanbul",
+    "Mustafa Kemal Caddesi, Parseller, Bağcılar, İstanbul",
+    "Birlik Caddesi, Parseller, Bağcılar, İstanbul",
+    "Bağcılar Caddesi, Parseller, Bağcılar, İstanbul",
+    "Yıldız Caddesi, Parseller, Bağcılar, İstanbul",
+    "Parseller Tramvay Durağı, Bağcılar, İstanbul",
+    "Mimar Sinan Mahallesi, Parseller, Bağcılar, İstanbul",
+    "Kemalpaşa Mahallesi, Parseller, Bağcılar, İstanbul",
+    "Yüzyıl Mahallesi, Parseller, Bağcılar, İstanbul",
+    "1. Sokak, Parseller, Bağcılar, İstanbul",
+    "5. Sokak, Parseller, Bağcılar, İstanbul",
+    "10. Sokak, Parseller, Bağcılar, İstanbul",
+    "12. Sokak, Parseller, Bağcılar, İstanbul",
+    "15. Sokak, Parseller, Bağcılar, İstanbul",
+    "20. Sokak, Parseller, Bağcılar, İstanbul",
+    "Gaziosmanpaşa Caddesi, Parseller, Bağcılar, İstanbul",
+    "Özlem Sokak, Parseller, Bağcılar, İstanbul",
+    "Çınar Mahallesi, Parseller, Bağcılar, İstanbul",
+    "Barbaros Caddesi, Parseller, Bağcılar, İstanbul",
+    "Parseller Meydan, Bağcılar, İstanbul",
+    "Parseller Aile Sağlığı Merkezi, Bağcılar, İstanbul"
+];
+
+function maskEmail(email) {
+    if(!email) return "";
+    const parts = email.split("@");
+    if(parts.length !== 2) return email;
+    const name = parts[0];
+    const domain = parts[1];
+    const maskedName = name.length > 2 ? name.substring(0, 2) + "***" : name + "***";
+    return maskedName + "@" + domain;
+}
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+    if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return null;
+    const R = 6371; 
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+}
+
+const db = {
+    getUsers: function() { return JSON.parse(localStorage.getItem('libess_users')) || []; },
+    saveUser: function(userObj) {
+        const users = this.getUsers();
+        users.push(userObj);
+        localStorage.setItem('libess_users', JSON.stringify(users));
+    },
+    updateUser: function(oldEmail, updatedUser) {
+        let users = this.getUsers();
+        users = users.map(u => u.email === oldEmail ? updatedUser : u);
+        localStorage.setItem('libess_users', JSON.stringify(users));
+    },
+    getCurrentUser: function() { return JSON.parse(localStorage.getItem('libess_session')) || null; },
+    setCurrentUser: function(userObj) { localStorage.setItem('libess_session', JSON.stringify(userObj)); },
+    clearSession: function() { localStorage.removeItem('libess_session'); },
+    getJobs: function() { return JSON.parse(localStorage.getItem('libess_jobs')) || []; },
+    saveJobs: function(jobsArray) { localStorage.setItem('libess_jobs', JSON.stringify(jobsArray)); },
+    getMessages: function() { return JSON.parse(localStorage.getItem('libess_messages')) || []; },
+    saveMessages: function(msgsArray) { localStorage.setItem('libess_messages', JSON.stringify(msgsArray)); }
+};
+
+const API = {
+    async geocode(address) {
+        try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`);
+            const data = await res.json();
+            if(data && data.length > 0) return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+            return null;
+        } catch(e) { return null; }
+    },
+    async reverseGeocode(lat, lon) {
+        try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+            const data = await res.json();
+            if(data && data.address) {
+                const addr = data.address;
+                return addr.suburb || addr.town || addr.county || addr.city || addr.province || "Bilinmeyen Konum";
+            }
+            return null;
+        } catch(e) { return null; }
+    },
+    async login(accountEmail, password) {
+        await new Promise(resolve => setTimeout(resolve, 400));
+        const users = db.getUsers();
+        const foundUser = users.find(u => u.email === accountEmail && u.password === password);
+        if (!foundUser) throw new Error("Hatalı e-posta veya şifre!");
+        return foundUser;
+    },
+    async register(userData) {
+        await new Promise(resolve => setTimeout(resolve, 400));
+        const users = db.getUsers();
+        const isUserExist = users.some(u => u.email === userData.email);
+        if (isUserExist) throw new Error("Bu e-posta adresi zaten kullanımda.");
+        const isUsernameExist = users.some(u => u.username && u.username.toLowerCase() === userData.username.toLowerCase());
+        if (isUsernameExist) throw new Error("Bu kullanıcı adı zaten alınmış.");
+        db.saveUser(userData);
+        return userData;
+    }
+};
+
+const state = { currentUser: null, jobs: [], isGuest: false, guestLocation: '', guestLat: null, guestLon: null };
+let targetResetEmail = null;
+let forgotGeneratedCode = "";
+let tempAvatarData = null;
+let tempEmailVerified = false;
+let pendingDeleteJobId = null;
+let activeDetailsJob = null;
+let currentChatTarget = null;
+
+const landingPage = document.getElementById('landingPage');
+const appLayout = document.getElementById('appLayout');
+const homeView = document.getElementById('homeView');
+const profileView = document.getElementById('profileView');
+const postJobView = document.getElementById('postJobView');
+const messagesView = document.getElementById('messagesView');
+const feedbackView = document.getElementById('feedbackView');
+const userPublicProfileView = document.getElementById('userPublicProfileView');
+
+const loginFormBox = document.getElementById('loginFormBox');
+const registerFormBox = document.getElementById('registerFormBox');
+const forgotFormBox = document.getElementById('forgotFormBox');
+
+const toRegisterBtn = document.getElementById('toRegisterBtn');
+const toLoginBtn = document.getElementById('toLoginBtn');
+const toForgotBtn = document.getElementById('toForgotBtn');
+const forgotToLoginBtn = document.getElementById('forgotToLoginBtn');
+
+const loginAccount = document.getElementById('loginAccount');
+const loginPassword = document.getElementById('loginPassword');
+const loginError = document.getElementById('loginError');
+const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+
+const regName = document.getElementById('regName');
+const regUsername = document.getElementById('regUsername');
+const regEmail = document.getElementById('regEmail');
+const regPassword = document.getElementById('regPassword');
+const regPasswordConfirm = document.getElementById('regPasswordConfirm');
+const registerError = document.getElementById('registerError');
+const registerSubmitBtn = document.getElementById('registerSubmitBtn');
+
+const forgotStep1 = document.getElementById('forgotStep1');
+const forgotStep2 = document.getElementById('forgotStep2');
+const forgotIdentifier = document.getElementById('forgotIdentifier');
+const forgotSendCodeBtn = document.getElementById('forgotSendCodeBtn');
+const forgotCodeInput = document.getElementById('forgotCodeInput');
+const forgotEmailInfo = document.getElementById('forgotEmailInfo');
+const forgotNewPassword = document.getElementById('forgotNewPassword');
+const forgotError = document.getElementById('forgotError');
+const forgotResetBtn = document.getElementById('forgotResetBtn');
+
+const sidebarPostBtn = document.getElementById('sidebarPostBtn');
+const sidebarHomeBtn = document.getElementById('sidebarHomeBtn');
+const sidebarMessagesBtn = document.getElementById('sidebarMessagesBtn');
+const sidebarProfileBtn = document.getElementById('sidebarProfileBtn');
+const sidebarAvatar = document.getElementById('sidebarAvatar');
+const profileAvatar = document.getElementById('profileAvatar');
+const profileUsername = document.getElementById('profileUsername');
+const profileLocation = document.getElementById('profileLocation');
+
+const registeredProfileView = document.getElementById('registeredProfileView');
+const guestProfileView = document.getElementById('guestProfileView');
+
+const editAvatarPreview = document.getElementById('editAvatarPreview');
+const editAvatarInput = document.getElementById('editAvatarInput');
+const editName = document.getElementById('editName');
+const editUsername = document.getElementById('editUsername');
+const editEmail = document.getElementById('editEmail');
+const verifyEmailBtn = document.getElementById('verifyEmailBtn');
+const emailVerifyStatus = document.getElementById('emailVerifyStatus');
+const emailVerifyGroup = document.getElementById('emailVerifyGroup');
+const editEmailCode = document.getElementById('editEmailCode');
+const confirmEmailCodeBtn = document.getElementById('confirmEmailCodeBtn');
+const editLocation = document.getElementById('editLocation');
+const editProfileError = document.getElementById('editProfileError');
+const saveProfileBtn = document.getElementById('saveProfileBtn');
+const profileJobList = document.getElementById('profileJobList');
+
+const moreOptionsBtn = document.getElementById('moreOptionsBtn');
+const logoutPopup = document.getElementById('logoutPopup');
+const logoutActionBtn = document.getElementById('logoutActionBtn');
+const popupRegisterBtn = document.getElementById('popupRegisterBtn');
+const guestLogoutBtn = document.getElementById('guestLogoutBtn');
+const quickLoginBox = document.getElementById('quickLoginBox');
+const guestLoginBtn = document.getElementById('guestLoginBtn');
+
+const nearestBtn = document.getElementById('nearestBtn');
+const nearestMsg = document.getElementById('nearestMsg');
+const jobForm = document.getElementById('jobForm');
+const jobDesc = document.getElementById('jobDesc');
+const jobAddress = document.getElementById('jobAddress');
+const addressSuggestions = document.getElementById('addressSuggestions');
+const jobHourlyRate = document.getElementById('jobHourlyRate');
+const jobDescription = document.getElementById('jobDescription');
+const publishJobBtn = document.getElementById('publishJobBtn');
+const jobFormError = document.getElementById('jobFormError');
+const jobList = document.getElementById('jobList');
+const publicProfileJobList = document.getElementById('publicProfileJobList');
+const jobSectionTitle = document.getElementById('jobSectionTitle');
+const fabBtn = document.getElementById('fabBtn');
+const backFromFeedbackBtn = document.getElementById('backFromFeedbackBtn');
+const backFromPublicProfileBtn = document.getElementById('backFromPublicProfileBtn');
+
+const feedbackText = document.getElementById('feedbackText');
+const sendFeedbackBtn = document.getElementById('sendFeedbackBtn');
+const feedbackMsg = document.getElementById('feedbackMsg');
+
+const bigDeleteModal = document.getElementById('bigDeleteModal');
+const modalDeleteYesBtn = document.getElementById('modalDeleteYesBtn');
+const modalDeleteNoBtn = document.getElementById('modalDeleteNoBtn');
+
+const jobDetailsModal = document.getElementById('jobDetailsModal');
+const modalMessageEmployerBtn = document.getElementById('modalMessageEmployerBtn');
+const modalCloseDetailsBtn = document.getElementById('modalCloseDetailsBtn');
+
+function openDeleteModal(jobId) {
+    pendingDeleteJobId = Number(jobId);
+    bigDeleteModal.classList.remove('hidden');
+}
+
+modalDeleteYesBtn.addEventListener('click', function() {
+    if (pendingDeleteJobId !== null) {
+        let allJobs = db.getJobs();
+        allJobs = allJobs.filter(function(j) { return j.id !== pendingDeleteJobId; });
+        db.saveJobs(allJobs);
+        state.jobs = allJobs;
+        nearestMsg.textContent = '';
+        renderJobs(state.jobs);
+        renderProfileJobs();
+        if (state.currentUser && userPublicProfileView.classList.contains('active')) {
+            openPublicProfile(state.currentUser.email);
+        }
+        pendingDeleteJobId = null;
+    }
+    bigDeleteModal.classList.add('hidden');
+});
+
+modalDeleteNoBtn.addEventListener('click', function() {
+    pendingDeleteJobId = null;
+    bigDeleteModal.classList.add('hidden');
+});
+
+modalCloseDetailsBtn.addEventListener('click', function() {
+    jobDetailsModal.classList.add('hidden');
+    activeDetailsJob = null;
+});
+
+modalMessageEmployerBtn.addEventListener('click', function() {
+    if (!activeDetailsJob) return;
+    if (state.isGuest || !state.currentUser) {
+        alert('İşverene mesaj gönderebilmek için lütfen üye olun veya giriş yapın.');
+        return;
+    }
+    if (state.currentUser.email === activeDetailsJob.ownerEmail) {
+        alert('Kendi yayınladığınız ilana mesaj atamazsınız.');
+        return;
+    }
+    jobDetailsModal.classList.add('hidden');
+    openChatWithUser(activeDetailsJob.ownerEmail, activeDetailsJob.id, activeDetailsJob.desc);
+});
+
+let currentSimpleCaptcha = "";
+let isSimpleCaptchaPassed = false;
+
+function generateSimpleCaptcha() {
+    currentSimpleCaptcha = Math.floor(1000 + Math.random() * 9000).toString();
+    document.getElementById('captchaDisplay').textContent = currentSimpleCaptcha;
+    document.getElementById('simpleCaptchaInput').value = '';
+    isSimpleCaptchaPassed = false;
+    document.getElementById('captchaStatusMsg').textContent = '';
+    checkRegisterFormValidity();
+}
+
+document.getElementById('simpleCaptchaRefreshBtn').addEventListener('click', generateSimpleCaptcha);
+
+document.getElementById('simpleCaptchaInput').addEventListener('input', function(e) {
+    const val = e.target.value.trim();
+    const msg = document.getElementById('captchaStatusMsg');
+    if(val.length === 4) {
+        if(val === currentSimpleCaptcha) {
+            isSimpleCaptchaPassed = true;
+            msg.textContent = 'Doğrulandı ✔️';
+            msg.style.color = 'var(--bright-green)';
+        } else {
+            isSimpleCaptchaPassed = false;
+            msg.textContent = 'Yanlış sayı girdiniz!';
+            msg.style.color = 'var(--danger)';
+        }
+    } else {
+        isSimpleCaptchaPassed = false;
+        msg.textContent = '';
+    }
+    checkRegisterFormValidity();
+});
+
+function checkJobFormValidity() {
+    if (jobDesc.value.trim() !== '' && jobAddress.value.trim() !== '' && jobHourlyRate.value.trim() !== '' && jobDescription.value.trim() !== '') {
+        publishJobBtn.disabled = false;
+    } else {
+        publishJobBtn.disabled = true;
+    }
+}
+jobDesc.addEventListener('input', checkJobFormValidity);
+jobAddress.addEventListener('input', checkJobFormValidity);
+jobHourlyRate.addEventListener('input', checkJobFormValidity);
+jobDescription.addEventListener('input', checkJobFormValidity);
+
+function checkRegisterFormValidity() {
+    const name = regName.value.trim();
+    const username = regUsername.value.trim();
+    const email = regEmail.value.trim();
+    const pw1 = regPassword.value;
+    const pw2 = regPasswordConfirm.value;
+    
+    if (name && username.length >= 7 && username.length <= 9 && email && pw1 && pw2 && isSimpleCaptchaPassed) {
+        registerSubmitBtn.classList.add('active-filled');
+    } else {
+        registerSubmitBtn.classList.remove('active-filled');
+    }
+}
+regName.addEventListener('input', checkRegisterFormValidity);
+regUsername.addEventListener('input', checkRegisterFormValidity);
+regEmail.addEventListener('input', checkRegisterFormValidity);
+regPassword.addEventListener('input', checkRegisterFormValidity);
+regPasswordConfirm.addEventListener('input', checkRegisterFormValidity);
+
+let addressTimeout;
+jobAddress.addEventListener('input', function() {
+    clearTimeout(addressTimeout);
+    const val = this.value.trim().toLowerCase();
+    
+    if (val.length < 1) {
+        addressSuggestions.classList.add('hidden');
+        addressSuggestions.innerHTML = '';
+        return;
+    }
+    
+    addressTimeout = setTimeout(async () => {
+        try {
+            let matches = parselAddresses.filter(addr => addr.toLowerCase().includes(val));
+
+            const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(val + " Parseller Bağcılar İstanbul")}&addressdetails=1&limit=5`);
+            const data = await res.json();
+            
+            if (data && data.length > 0) {
+                data.forEach(item => {
+                    const name = item.display_name;
+                    if (name.toLowerCase().includes("bağcılar") || name.toLowerCase().includes("bagcilar")) {
+                        if (!matches.includes(name)) {
+                            matches.push(name);
+                        }
+                    }
+                });
+            }
+
+            if (matches.length > 0) {
+                addressSuggestions.innerHTML = '';
+                matches.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'suggestion-item';
+                    div.textContent = item;
+                    div.onclick = function() {
+                        jobAddress.value = item;
+                        addressSuggestions.classList.add('hidden');
+                        checkJobFormValidity(); 
+                    };
+                    addressSuggestions.appendChild(div);
+                });
+                addressSuggestions.classList.remove('hidden');
+            } else {
+                addressSuggestions.classList.add('hidden');
+            }
+        } catch(e) {
+            addressSuggestions.classList.add('hidden');
+        }
+    }, 200);
+});
+
+document.addEventListener('click', function(e) {
+    if (e.target !== jobAddress && e.target !== addressSuggestions) {
+        addressSuggestions.classList.add('hidden');
+    }
+});
+
+function switchView(viewId) {
+    homeView.classList.remove('active');
+    profileView.classList.remove('active');
+    postJobView.classList.remove('active');
+    messagesView.classList.remove('active');
+    feedbackView.classList.remove('active');
+    if(userPublicProfileView) userPublicProfileView.classList.remove('active');
+
+    document.getElementById(viewId).classList.add('active');
+    if(viewId !== 'postJobView') jobFormError.textContent = '';
+    if(viewId !== 'feedbackView') document.getElementById('feedbackMsg').textContent = '';
+}
+
+function timeAgo(timestamp) {
+    const seconds = Math.floor((Date.now() - timestamp) / 1000);
+    if (seconds < 60) return "Az önce";
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return minutes + " dakika önce";
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return hours + " saat önce";
+    return Math.floor(hours / 24) + " gün önce";
+}
+
+function updateSectionTitle() {
+    if (state.isGuest && state.guestLocation) {
+        jobSectionTitle.textContent = "Yakın Çevrenizdeki İlanlar";
+    } else if (state.currentUser && state.currentUser.location && state.currentUser.location.trim() !== '') {
+        jobSectionTitle.textContent = "Yakın Çevrenizdeki İlanlar";
+    } else {
+        jobSectionTitle.textContent = "Tüm Genel İş İlanları";
+    }
+}
+
+function applyProfileState() {
+    if (state.isGuest) {
+        profileAvatar.src = defaultAvatar;
+        sidebarAvatar.src = defaultAvatar;
+        profileUsername.textContent = "Misafir";
+        profileLocation.textContent = state.guestLocation ? '📍 ' + state.guestLocation : '';
+        updateSectionTitle();
+        return;
+    }
+    
+    if (!state.currentUser) return;
+    profileAvatar.src = state.currentUser.avatar || defaultAvatar;
+    sidebarAvatar.src = state.currentUser.avatar || defaultAvatar;
+    profileUsername.textContent = state.currentUser.name;
+    profileLocation.textContent = state.currentUser.location ? '📍 ' + state.currentUser.location : '';
+    updateSectionTitle();
+}
+
+function resetAuthBoxes() {
+    loginFormBox.classList.add('hidden');
+    registerFormBox.classList.add('hidden');
+    forgotFormBox.classList.add('hidden');
+    loginError.textContent = '';
+    registerError.textContent = '';
+    forgotError.textContent = '';
+}
+
+toRegisterBtn.addEventListener('click', () => {
+    resetAuthBoxes();
+    registerFormBox.classList.remove('hidden');
+    tempAvatarData = null;
+    generateSimpleCaptcha();
+    checkRegisterFormValidity();
+});
+
+toLoginBtn.addEventListener('click', () => {
+    resetAuthBoxes();
+    loginFormBox.classList.remove('hidden');
+});
+
+toForgotBtn.addEventListener('click', () => {
+    resetAuthBoxes();
+    forgotFormBox.classList.remove('hidden');
+    forgotStep1.classList.remove('hidden');
+    forgotStep2.classList.add('hidden');
+    forgotIdentifier.value = '';
+    forgotCodeInput.value = '';
+    forgotNewPassword.value = '';
+    forgotEmailInfo.textContent = '';
+});
+
+forgotToLoginBtn.addEventListener('click', () => {
+    resetAuthBoxes();
+    loginFormBox.classList.remove('hidden');
+});
+
+const redirectToRegister = () => {
+    logoutActionBtn.click();
+    toRegisterBtn.click();
+};
+document.getElementById('guestGoToRegisterBtn1').addEventListener('click', redirectToRegister);
+popupRegisterBtn.addEventListener('click', redirectToRegister);
+
+editAvatarInput.addEventListener('change', function(e){
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev){
+        tempAvatarData = ev.target.result;
+        editAvatarPreview.src = tempAvatarData;
+    };
+    reader.readAsDataURL(file);
+});
+
+registerSubmitBtn.addEventListener('click', async function(){
+    registerError.textContent = '';
+    const name = regName.value.trim();
+    const username = regUsername.value.trim();
+    const email = regEmail.value.trim();
+    const password = regPassword.value;
+    const passwordConfirm = regPasswordConfirm.value;
+
+    if(!name || !username || !email || !password || !passwordConfirm){
+        registerError.textContent = 'Lütfen tüm zorunlu alanları doldurun.'; return;
+    }
+    if(username.length < 7 || username.length > 9){
+        registerError.textContent = 'Kullanıcı adı 7-9 karakter arasında olmalıdır.'; return;
+    }
+    const users = db.getUsers();
+    if(users.some(u => u.username && u.username.toLowerCase() === username.toLowerCase())){
+        registerError.textContent = 'Bu kullanıcı adı sistemde zaten var!'; return;
+    }
+    if(password !== passwordConfirm){
+        registerError.textContent = 'Girilen şifreler birbiriyle eşleşmiyor!'; return;
+    }
+    if(!isSimpleCaptchaPassed){
+        registerError.textContent = 'Lütfen sayı doğrulamasını başarıyla tamamlayın.'; return;
+    }
+
+    const newUser = {
+        name: name, username: username, email: email, password: password,
+        avatar: defaultAvatar, location: '', lat: null, lon: null,
+        emailVerified: false, 
+        nameChangeCount: 0, nameLastChangeDate: null,
+        emailLastChangeDate: null
+    };
+
+    registerSubmitBtn.disabled = true;
+    registerSubmitBtn.textContent = "Kaydediliyor...";
+
+    try {
+        const registeredUser = await API.register(newUser);
+        db.setCurrentUser(registeredUser);
+        state.currentUser = registeredUser;
+        state.isGuest = false;
+        startApplication();
+    } catch (error) {
+        registerError.textContent = error.message;
+    } finally {
+        registerSubmitBtn.disabled = false;
+        registerSubmitBtn.textContent = "Kayıt İşlemini Tamamla";
+    }
+});
+
+loginSubmitBtn.addEventListener('click', async function(){
+    loginError.textContent = '';
+    const account = loginAccount.value.trim();
+    const password = loginPassword.value;
+
+    if(!account || !password){
+        loginError.textContent = 'Lütfen alanları eksiksiz doldurun.'; return;
+    }
+
+    loginSubmitBtn.disabled = true;
+    loginSubmitBtn.textContent = "Giriş yapılıyor...";
+
+    try {
+        const user = await API.login(account, password);
+        db.setCurrentUser(user);
+        state.currentUser = user;
+        state.isGuest = false;
+        startApplication();
+    } catch (error) {
+        loginError.textContent = error.message;
+    } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = "Giriş Yap";
+    }
+});
+
+guestLoginBtn.addEventListener('click', function() {
+    state.isGuest = true;
+    state.currentUser = null;
+    state.guestLocation = localStorage.getItem('libess_guest_loc') || '';
+    state.guestLat = parseFloat(localStorage.getItem('libess_guest_lat')) || null;
+    state.guestLon = parseFloat(localStorage.getItem('libess_guest_lon')) || null;
+    startApplication();
+});
+
+forgotSendCodeBtn.addEventListener('click', function(){
+    const userInput = forgotIdentifier.value.trim();
+    if(!userInput){ forgotError.textContent = 'Lütfen e-posta adresinizi girin.'; return; }
+    
+    const users = db.getUsers();
+    const userExists = users.find(u => u.email === userInput);
+    
+    if(!userExists){ forgotError.textContent = 'Sistemde böyle bir hesap bulunamadı.'; return; }
+    
+    targetResetEmail = userExists.email;
+    forgotGeneratedCode = Math.floor(1000 + Math.random() * 9000).toString();
+    
+    forgotError.textContent = '';
+    forgotStep1.classList.add('hidden');
+    forgotStep2.classList.remove('hidden');
+    
+    const masked = maskEmail(userExists.email);
+    forgotEmailInfo.textContent = masked + ' adresine doğrulama kodu gönderildi.';
+    alert('E-posta başarıyla gönderildi!\n\nKime: ' + userExists.email + '\nKonu: Şifre Sıfırlama Kodu\n\nDoğrulama Kodunuz: ' + forgotGeneratedCode);
+});
+
+forgotResetBtn.addEventListener('click', function(){
+    forgotError.textContent = '';
+    const codeInput = forgotCodeInput.value.trim();
+    const newPasswordInput = forgotNewPassword.value;
+    
+    if(!codeInput || codeInput === ""){ forgotError.textContent = 'Lütfen e-postanıza gelen 4 haneli kodu girin.'; return; }
+    if(codeInput !== forgotGeneratedCode){ forgotError.textContent = 'Hatalı doğrulama kodu girdiniz!'; return; }
+    
+    const users = db.getUsers();
+    const userIndex = users.findIndex(u => u.email === targetResetEmail);
+    if(userIndex === -1){ forgotError.textContent = 'Sistem hatası: Kullanıcı bulunamadı.'; return; }
+    
+    let msg = 'Kodu doğruladınız ve başarıyla giriş yaptınız.';
+    if(newPasswordInput && newPasswordInput.trim() !== ""){
+        users[userIndex].password = newPasswordInput;
+        db.updateUser(users[userIndex].email, users[userIndex]);
+        msg = 'Şifreniz başarıyla güncellendi ve hesabınıza giriş yapıldı.';
+    }
+    
+    db.setCurrentUser(users[userIndex]);
+    state.currentUser = users[userIndex];
+    state.isGuest = false;
+    
+    targetResetEmail = null;
+    forgotGeneratedCode = "";
+    resetAuthBoxes();
+    
+    alert(msg);
+    startApplication();
+});
+
+moreOptionsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state.isGuest) {
+        popupRegisterBtn.classList.remove('hidden');
+        logoutActionBtn.textContent = "Çıkış Yap";
+    } else {
+        popupRegisterBtn.classList.add('hidden');
+        logoutActionBtn.textContent = "Hesaptan Çıkış Yap";
+    }
+    logoutPopup.classList.toggle('active');
+});
+
+document.addEventListener('click', (e) => {
+    if(!e.target.closest('.sidebar-profile-container')) {
+        logoutPopup.classList.remove('active');
+    }
+});
+
+const handleLogout = () => {
+    if(state.currentUser) {
+        let savedAccounts = JSON.parse(localStorage.getItem('libess_saved_accounts')) || [];
+        savedAccounts = savedAccounts.filter(acc => acc.email !== state.currentUser.email);
+        savedAccounts.unshift({
+            email: state.currentUser.email,
+            name: state.currentUser.name,
+            username: state.currentUser.username || state.currentUser.name
+        });
+        if(savedAccounts.length > 2) savedAccounts = savedAccounts.slice(0, 2);
+        localStorage.setItem('libess_saved_accounts', JSON.stringify(savedAccounts));
+    }
+    
+    db.clearSession();
+    state.currentUser = null;
+    state.isGuest = false;
+    loginAccount.value = ''; loginPassword.value = ''; loginError.textContent = '';
+    regName.value = ''; regUsername.value = ''; regEmail.value = '';
+    regPassword.value = ''; regPasswordConfirm.value = '';
+    
+    isSimpleCaptchaPassed = false; 
+    document.getElementById('simpleCaptchaInput').value = '';
+    document.getElementById('captchaStatusMsg').textContent = '';
+    
+    registerError.textContent = '';
+    registerSubmitBtn.classList.remove('active-filled');
+    
+    appLayout.classList.add('hidden');
+    landingPage.classList.remove('hidden');
+    resetAuthBoxes();
+    loginFormBox.classList.remove('hidden');
+    logoutPopup.classList.remove('active');
+    
+    checkQuickLogin();
+};
+
+logoutActionBtn.addEventListener('click', handleLogout);
+if(guestLogoutBtn) guestLogoutBtn.addEventListener('click', handleLogout);
+
+function checkQuickLogin() {
+    const savedAccountsStr = localStorage.getItem('libess_saved_accounts');
+    if(savedAccountsStr && !state.currentUser && !state.isGuest) {
+        const savedAccounts = JSON.parse(savedAccountsStr);
+        if (savedAccounts.length > 0) {
+            const listContainer = document.getElementById('quickLoginList');
+            listContainer.innerHTML = '';
+            savedAccounts.forEach(acc => {
+                const accContainer = document.createElement('div');
+                accContainer.style.display = 'flex';
+                accContainer.style.flexDirection = 'column';
+                accContainer.style.gap = '4px';
+                accContainer.style.width = '100%';
+
+                const usernameLabel = document.createElement('p');
+                usernameLabel.textContent = acc.username || acc.name;
+                
+                const btn = document.createElement('button');
+                btn.className = 'quick-login-btn';
+                btn.textContent = "Hesaba Giriş Yap";
+                btn.onclick = () => quickLoginWith(acc.email);
+
+                accContainer.appendChild(usernameLabel);
+                accContainer.appendChild(btn);
+                listContainer.appendChild(accContainer);
+            });
+            quickLoginBox.classList.remove('hidden');
+            return;
+        }
+    }
+    quickLoginBox.classList.add('hidden');
+}
+
+function quickLoginWith(email) {
+    const users = db.getUsers();
+    const user = users.find(u => u.email === email);
+    if(user) {
+        db.setCurrentUser(user);
+        state.currentUser = user;
+        startApplication();
+    } else {
+        alert('Bu hesap artık sistemde bulunmuyor.');
+        let savedAccounts = JSON.parse(localStorage.getItem('libess_saved_accounts')) || [];
+        savedAccounts = savedAccounts.filter(acc => acc.email !== email);
+        localStorage.setItem('libess_saved_accounts', JSON.stringify(savedAccounts));
+        checkQuickLogin();
+    }
+}
+
+function startApplication() {
+    landingPage.classList.add('hidden');
+    appLayout.classList.remove('hidden');
+    quickLoginBox.classList.add('hidden');
+    applyProfileState();
+    state.jobs = db.getJobs();
+    renderJobs(state.jobs);
+    switchView('homeView');
+}
+
+sidebarHomeBtn.addEventListener('click', function(){ switchView('homeView'); });
+
+sidebarMessagesBtn.addEventListener('click', function(){
+    switchView('messagesView');
+    renderConversations();
+});
+
+sidebarPostBtn.addEventListener('click', function(){
+    if (state.isGuest) {
+        document.getElementById('postJobGuestWarning').classList.remove('hidden');
+        document.getElementById('postJobAllowed').classList.add('hidden');
+        document.getElementById('postJobNotAllowed').classList.add('hidden');
+    } else if (state.currentUser && state.currentUser.emailVerified) {
+        document.getElementById('postJobAllowed').classList.remove('hidden');
+        document.getElementById('postJobNotAllowed').classList.add('hidden');
+        document.getElementById('postJobGuestWarning').classList.add('hidden');
+    } else {
+        document.getElementById('postJobAllowed').classList.add('hidden');
+        document.getElementById('postJobNotAllowed').classList.remove('hidden');
+        document.getElementById('postJobGuestWarning').classList.add('hidden');
+    }
+    switchView('postJobView');
+});
+
+document.getElementById('goToProfileToVerifyBtn').addEventListener('click', () => {
+    sidebarProfileBtn.click();
+});
+
+function updateEmailUI() {
+    if(tempEmailVerified) {
+        emailVerifyStatus.textContent = '✓ E-posta doğrulandı.';
+        emailVerifyStatus.style.color = 'var(--bright-green)';
+        verifyEmailBtn.textContent = 'Değiştir';
+        emailVerifyGroup.classList.add('hidden');
+    } else {
+        emailVerifyStatus.textContent = 'E-posta doğrulanmamış. İlan vermek için doğrulayın.';
+        emailVerifyStatus.style.color = 'var(--danger)';
+        verifyEmailBtn.textContent = 'Doğrula';
+        emailVerifyGroup.classList.add('hidden');
+    }
+}
+
+function renderProfileJobs() {
+    if(!state.currentUser) return;
+    const myJobs = state.jobs.filter(j => j.ownerEmail === state.currentUser.email);
+    if(myJobs.length === 0) {
+        profileJobList.innerHTML = '<p class="empty-msg" style="padding: 10px;">Henüz yayınladığınız bir ilan bulunmuyor.</p>';
+        return;
+    }
+    
+    const nowMs = Date.now();
+    const threeDaysInMs = 3 * 24 * 60 * 60 * 1000;
+    
+    profileJobList.innerHTML = myJobs.map(job => {
+        let newJobBadge = '';
+        if (nowMs - job.timestamp <= threeDaysInMs) {
+            newJobBadge = '<span class="new-job-badge" style="margin-left: 10px; vertical-align: middle;">Yeni İlan</span>';
+        }
+        return `
+        <div class="job-card">
+            <div class="job-card-content">
+                <h3>${escapeHtml(job.desc)} ${newJobBadge}</h3>
+                <p>📍 ${escapeHtml(job.address)}</p>
+                <p class="view-count">👀 Görüntülenme: ${job.views || 0}</p>
+            </div>
+            <button class="delete-btn" data-id="${job.id}">Sil</button>
+        </div>`;
+    }).join('');
+}
+
+profileJobList.addEventListener('click', function(e){
+    if(e.target.classList.contains('delete-btn')){
+        const id = e.target.getAttribute('data-id');
+        openDeleteModal(id);
+    }
+});
+
+let lastProfileClick = 0;
+sidebarProfileBtn.addEventListener('click', function(e){
+    const now = Date.now();
+    if (now - lastProfileClick < 400) {
+        e.stopPropagation();
+        if (state.isGuest) {
+            popupRegisterBtn.classList.remove('hidden');
+            logoutActionBtn.textContent = "Çıkış Yap";
+        } else {
+            popupRegisterBtn.classList.add('hidden');
+            logoutActionBtn.textContent = "Hesaptan Çıkış Yap";
+        }
+        logoutPopup.classList.toggle('active');
+    } else {
+        if (state.isGuest) {
+            registeredProfileView.classList.add('hidden');
+            guestProfileView.classList.remove('hidden');
+            document.getElementById('guestLocationInput').value = state.guestLocation || '';
+            document.getElementById('guestLocationError').textContent = '';
+        } else {
+            guestProfileView.classList.add('hidden');
+            registeredProfileView.classList.remove('hidden');
+            editName.value = state.currentUser.name;
+            editUsername.value = state.currentUser.username || '';
+            editLocation.value = state.currentUser.location || '';
+            editEmail.value = state.currentUser.email || '';
+            tempEmailVerified = state.currentUser.emailVerified || false;
+            editAvatarPreview.src = state.currentUser.avatar || defaultAvatar;
+            tempAvatarData = null;
+            editProfileError.textContent = '';
+            updateEmailUI();
+            renderProfileJobs();
+        }
+        switchView('profileView');
+    }
+    lastProfileClick = now;
+});
+
+document.getElementById('guestLocationInput').addEventListener('input', function() {
+    const btn = document.getElementById('saveGuestLocationBtn');
+    document.getElementById('guestLocationError').textContent = '';
+    if (this.value.trim().length > 0) {
+        btn.classList.add('active-typing');
+    } else {
+        btn.classList.remove('active-typing');
+    }
+});
+
+document.getElementById('saveGuestLocationBtn').addEventListener('click', async function() {
+    const locInput = document.getElementById('guestLocationInput');
+    const loc = locInput.value.trim();
+    const errEl = document.getElementById('guestLocationError');
+
+    if (!loc) {
+        errEl.textContent = 'lütfen konumunuzu yazın';
+        locInput.focus();
+        return;
+    }
+    errEl.textContent = '';
+
+    const coords = await API.geocode(loc);
+    state.guestLocation = loc;
+    state.guestLat = coords ? coords.lat : null;
+    state.guestLon = coords ? coords.lon : null;
+
+    localStorage.setItem('libess_guest_loc', state.guestLocation);
+    localStorage.setItem('libess_guest_lat', state.guestLat || '');
+    localStorage.setItem('libess_guest_lon', state.guestLon || '');
+    applyProfileState();
+    alert('Konum başarıyla kaydedildi! Şimdi size en yakın ilanları görebilirsiniz.');
+    switchView('homeView');
+});
+
+editEmail.addEventListener('input', () => {
+    if(editEmail.value.trim() !== state.currentUser.email) {
+        tempEmailVerified = false;
+        emailVerifyStatus.textContent = 'Yeni adres girildi, doğrulanması gerekiyor.';
+        emailVerifyStatus.style.color = 'var(--text-muted)';
+        verifyEmailBtn.textContent = 'Doğrula';
+        emailVerifyGroup.classList.add('hidden');
+    } else {
+        tempEmailVerified = state.currentUser.emailVerified;
+        updateEmailUI();
+    }
+});
+
+verifyEmailBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    const em = editEmail.value.trim();
+    if(!em) { editProfileError.style.color = 'var(--danger)'; editProfileError.textContent = 'Doğrulamak için geçerli bir e-posta adresi yazmalısınız.'; return; }
+    alert(em + ' adresine doğrulama kodu gönderildi! \n(Sistem test aşamasındadır. Test kodunuz: 1234)');
+    emailVerifyGroup.classList.remove('hidden');
+});
+
+confirmEmailCodeBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    if(editEmailCode.value.trim() === '1234') {
+        tempEmailVerified = true;
+        updateEmailUI();
+        editEmailCode.value = '';
+        editProfileError.style.color = 'var(--bright-green)';
+        editProfileError.textContent = 'E-posta adresi doğrulandı! (Tüm işlemleri bitirmek için Kaydet butonuna basın)';
+        setTimeout(() => editProfileError.textContent = '', 4000);
+    } else {
+        editProfileError.style.color = 'var(--danger)';
+        editProfileError.textContent = 'Hatalı doğrulama kodu girdiniz!';
+    }
+});
+
+saveProfileBtn.addEventListener('click', async function(){
+    const newName = editName.value.trim();
+    const newUsername = editUsername.value.trim();
+    const newLocation = editLocation.value.trim();
+    const newEmail = editEmail.value.trim();
+
+    if(!newName || !newUsername || !newEmail){ editProfileError.style.color='var(--danger)'; editProfileError.textContent = 'Ad, Kullanıcı Adı ve E-posta alanları boş bırakılamaz.'; return; }
+    
+    if(newUsername.length < 7 || newUsername.length > 9) { editProfileError.style.color='var(--danger)'; editProfileError.textContent = 'Kullanıcı adı 7-9 karakter arasında olmalıdır.'; return; }
+    
+    const users = db.getUsers();
+    
+    const isEmailConflict = users.some(u => u.email !== state.currentUser.email && u.email === newEmail);
+    if(isEmailConflict){ editProfileError.style.color='var(--danger)'; editProfileError.textContent = 'Bu e-posta adresi başka bir hesaba aittir.'; return; }
+    
+    const isUsernameConflict = users.some(u => u.email !== state.currentUser.email && u.username && u.username.toLowerCase() === newUsername.toLowerCase());
+    if(isUsernameConflict){ editProfileError.style.color='var(--danger)'; editProfileError.textContent = 'Bu kullanıcı adı başkası tarafından kullanılıyor.'; return; }
+
+    const FIFTEEN_DAYS = 15 * 24 * 60 * 60 * 1000;
+    const ONE_MONTH = 30 * 24 * 60 * 60 * 1000;
+
+    let currentNameCount = state.currentUser.nameChangeCount || 0;
+    let currentNameDate = state.currentUser.nameLastChangeDate || null;
+    if (newName !== state.currentUser.name) {
+        if (currentNameCount >= 2) {
+            if (Date.now() - currentNameDate < FIFTEEN_DAYS) {
+                const daysLeft = Math.ceil((FIFTEEN_DAYS - (Date.now() - currentNameDate)) / (1000 * 60 * 60 * 24));
+                editProfileError.style.color = 'var(--danger)';
+                editProfileError.textContent = `Adınızı değiştirme limitine ulaştınız (2 Hak). Değiştirebilmek için ${daysLeft} gün beklemelisiniz.`;
+                return;
+            } else {
+                currentNameCount = 1;
+                currentNameDate = Date.now();
+            }
+        } else {
+            currentNameCount++;
+            currentNameDate = Date.now();
+        }
+    }
+
+    let currentEmailDate = state.currentUser.emailLastChangeDate || null;
+    if (newEmail !== state.currentUser.email) {
+        if (currentEmailDate && Date.now() - currentEmailDate < ONE_MONTH) {
+            const daysLeft = Math.ceil((ONE_MONTH - (Date.now() - currentEmailDate)) / (1000 * 60 * 60 * 24));
+            editProfileError.style.color = 'var(--danger)';
+            editProfileError.textContent = `E-posta adresinizi tekrar değiştirmek için ${daysLeft} gün beklemelisiniz (1 Ay Kuralı).`;
+            return;
+        }
+        currentEmailDate = Date.now();
+    }
+
+    saveProfileBtn.disabled = true;
+    saveProfileBtn.textContent = "Kaydediliyor...";
+    
+    try {
+        let newLat = state.currentUser.lat;
+        let newLon = state.currentUser.lon;
+        if (newLocation !== state.currentUser.location) {
+            if (newLocation === '') { newLat = null; newLon = null; } 
+            else {
+                const coords = await API.geocode(newLocation);
+                if (coords) { newLat = coords.lat; newLon = coords.lon; } 
+                else { newLat = null; newLon = null; }
+            }
+        }
+        
+        let allJobs = db.getJobs();
+        allJobs = allJobs.map(j => j.ownerEmail === state.currentUser.email ? {...j, ownerEmail: newEmail} : j);
+        db.saveJobs(allJobs);
+        
+        const oldEmail = state.currentUser.email;
+        const updatedUser = { 
+            ...state.currentUser, 
+            name: newName, 
+            username: newUsername,
+            location: newLocation, 
+            lat: newLat, 
+            lon: newLon, 
+            avatar: tempAvatarData || state.currentUser.avatar,
+            nameChangeCount: currentNameCount,
+            nameLastChangeDate: currentNameDate,
+            email: newEmail,
+            emailVerified: tempEmailVerified,
+            emailLastChangeDate: currentEmailDate
+        };
+        
+        db.updateUser(oldEmail, updatedUser);
+        db.setCurrentUser(updatedUser);
+        state.currentUser = updatedUser;
+        applyProfileState();
+        nearestMsg.textContent = ''; 
+        state.jobs = db.getJobs();
+        renderJobs(state.jobs);
+        renderProfileJobs();
+        
+        editProfileError.style.color = 'var(--bright-green)';
+        editProfileError.textContent = 'Tüm değişiklikler başarıyla kaydedildi!';
+        setTimeout(() => { editProfileError.textContent = ''; switchView('homeView'); }, 1500);
+    } catch(err) { 
+        editProfileError.style.color='var(--danger)'; 
+        editProfileError.textContent = "Hata oluştu. Lütfen tekrar deneyin."; 
+    } 
+    finally { saveProfileBtn.disabled = false; saveProfileBtn.textContent = "Değişiklikleri Kaydet"; }
+});
+
+function sortAndRenderByDistance() {
+    let currentLat = state.isGuest ? state.guestLat : state.currentUser?.lat;
+    let currentLon = state.isGuest ? state.guestLon : state.currentUser?.lon;
+
+    if (!currentLat || !currentLon) { renderJobs(state.jobs); return; }
+    
+    let jobsWithDist = state.jobs.map(j => { return { ...j, currentDist: calculateDistance(currentLat, currentLon, j.lat, j.lon) }; });
+    jobsWithDist.sort((a, b) => {
+        if (a.currentDist === null) return 1;
+        if (b.currentDist === null) return -1;
+        return a.currentDist - b.currentDist;
+    });
+    renderJobs(jobsWithDist); 
+}
+
+function openPublicProfile(ownerEmail) {
+    const users = db.getUsers();
+    let ownerObj = users.find(u => u.email === ownerEmail);
+    if (!ownerObj && state.currentUser && state.currentUser.email === ownerEmail) {
+        ownerObj = state.currentUser;
+    }
+
+    const publicAvatar = document.getElementById('publicProfileAvatar');
+    const publicName = document.getElementById('publicProfileName');
+    const publicUsername = document.getElementById('publicProfileUsername');
+    const publicLocation = document.getElementById('publicProfileLocation');
+
+    const nameStr = ownerObj ? ownerObj.name : "İlan Sahibi";
+    const usernameStr = ownerObj && ownerObj.username ? "@" + ownerObj.username : "";
+    const avatarStr = ownerObj ? (ownerObj.avatar || defaultAvatar) : defaultAvatar;
+
+    publicAvatar.src = avatarStr;
+    publicName.textContent = nameStr;
+    publicUsername.textContent = usernameStr;
+    publicLocation.style.display = 'none'; 
+
+    const ownerJobs = state.jobs.filter(j => j.ownerEmail === ownerEmail);
+    renderJobListToElement(ownerJobs, publicProfileJobList);
+
+    switchView('userPublicProfileView');
+}
+
+function openJobDetailsModal(jobId) {
+    const job = state.jobs.find(j => j.id === Number(jobId));
+    if (!job) return;
+    activeDetailsJob = job;
+    document.getElementById('detailsModalTitle').textContent = job.desc;
+    document.getElementById('detailsModalHourlyRate').textContent = job.hourlyRate || 'Belirtilmedi';
+    document.getElementById('detailsModalDescription').textContent = job.description || 'Açıklama yok.';
+    jobDetailsModal.classList.remove('hidden');
+}
+
+function renderJobListToElement(list, containerElement) {
+    if(list.length === 0){ containerElement.innerHTML = '<p class="empty-msg">Henüz bir ilan Bulunamadı.</p>'; return; }
+    
+    const users = db.getUsers();
+    const nowMs = Date.now();
+    const threeDaysInMs = 3 * 24 * 60 * 60 * 1000;
+    
+    let currentLat = state.isGuest ? state.guestLat : state.currentUser?.lat;
+    let currentLon = state.isGuest ? state.guestLon : state.currentUser?.lon;
+
+    containerElement.innerHTML = list.map(function(job){
+        const isOwner = !state.isGuest && state.currentUser && job.ownerEmail === state.currentUser.email;
+        const jobOwner = users.find(u => u.email === job.ownerEmail);
+        const ownerAvatar = jobOwner ? jobOwner.avatar : defaultAvatar;
+        
+        const ownerDisplayName = jobOwner && jobOwner.username ? jobOwner.username : "Kullanıcı";
+        
+        let dist = job.currentDist !== undefined ? job.currentDist : calculateDistance(currentLat, currentLon, job.lat, job.lon);
+        
+        let distHtml = '';
+        if (dist !== null) { distHtml = `<span class="badge success" style="margin-bottom:0;">📍 Size ${dist.toFixed(1)} km uzaklıkta</span>`; } 
+        else if (!currentLat || !currentLon) { distHtml = `<span class="badge warning" style="margin-bottom:0;">📍 Mesafeyi görmek için konumunuzu ayarlayın</span>`; }
+        
+        let deleteHtml = isOwner ? `<button class="delete-btn" data-id="${job.id}">Sil</button>` : '';
+
+        let newJobBadge = '';
+        if (nowMs - job.timestamp <= threeDaysInMs) {
+            newJobBadge = '<span class="new-job-badge" style="margin-left: 10px; vertical-align: middle;">Yeni İlan</span>';
+        }
+
+        return `
+        <div class="job-card ${dist !== null && dist < 5 ? 'near' : ''}">
+            <div class="job-card-profile" style="cursor:pointer;" onclick="openPublicProfile('${job.ownerEmail}')">
+                <img src="${ownerAvatar}" class="job-card-avatar" alt="Profil">
+                <span class="job-card-author-name">${escapeHtml(ownerDisplayName)}</span>
+            </div>
+            <div class="job-card-content">
+                <h3>${escapeHtml(job.desc)} ${newJobBadge}</h3>
+                <p>📍 ${escapeHtml(job.address)}</p>
+                <div>${distHtml}</div>
+                <div class="job-card-footer">
+                    <button class="job-details-btn" data-details-id="${job.id}">Detaylar</button>
+                    <div class="job-time">${timeAgo(job.timestamp)}</div>
+                </div>
+            </div>
+            ${deleteHtml}
+        </div>`;
+    }).join('');
+}
+
+function renderJobs(list) {
+    renderJobListToElement(list, jobList);
+}
+
+function escapeHtml(str){
+    const div = document.createElement('div');
+    div.innerText = str;
+    return div.innerHTML;
+}
+
+nearestBtn.addEventListener('click', async function(){
+    const hasLocation = state.isGuest ? state.guestLocation : (state.currentUser && state.currentUser.location);
+
+    if (!hasLocation) {
+        nearestMsg.textContent = 'Konumunuz otomatik olarak alınıyor...';
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                
+                let locName = await API.reverseGeocode(lat, lon) || "Mevcut Konum";
+                
+                if (state.isGuest) {
+                    state.guestLat = lat;
+                    state.guestLon = lon;
+                    state.guestLocation = locName;
+                    localStorage.setItem('libess_guest_loc', locName);
+                    localStorage.setItem('libess_guest_lat', lat);
+                    localStorage.setItem('libess_guest_lon', lon);
+                } else {
+                    state.currentUser.lat = lat;
+                    state.currentUser.lon = lon;
+                    state.currentUser.location = locName;
+                    db.updateUser(state.currentUser.email, state.currentUser);
+                }
+                applyProfileState();
+                nearestMsg.textContent = 'Mesafe hesaplanıyor...';
+                sortAndRenderByDistance();
+                nearestMsg.textContent = 'İlanlar mevcut konumunuza göre sıralandı.';
+            }, (error) => {
+                alert('Konum otomatik alınamadı. Lütfen profil sekmesinden konumunuzu kaydedin.');
+                sidebarProfileBtn.click();
+            }, { timeout: 10000 });
+        } else {
+            alert('Tarayıcınız otomatik konumu desteklemiyor. Lütfen profilinizden konum girin.');
+            sidebarProfileBtn.click();
+        }
+        return;
+    }
+    
+    nearestMsg.textContent = 'Mesafe hesaplanıyor...';
+    sortAndRenderByDistance();
+    nearestMsg.textContent = 'İlanlar konumunuza olan yakınlığa göre sıralandı.';
+});
+
+jobForm.addEventListener('submit', async function(e){
+    e.preventDefault();
+    jobFormError.textContent = '';
+    const desc = jobDesc.value.trim();
+    const address = jobAddress.value.trim();
+    const hourlyRate = jobHourlyRate.value.trim();
+    const description = jobDescription.value.trim();
+
+    if(!desc || !address || !hourlyRate || !description){
+        jobFormError.textContent = 'Lütfen tüm alanları doldurun.'; return;
+    }
+
+    if (state.isGuest) {
+        jobFormError.textContent = 'İlan verebilmek için üye olmanız gerekmektedir.';
+        return;
+    }
+
+    if (!state.currentUser || !state.currentUser.emailVerified) {
+        jobFormError.textContent = 'İlan verebilmek için e-posta adresinizi doğrulamanız gerekmektedir.';
+        return;
+    }
+
+    publishJobBtn.disabled = true;
+    publishJobBtn.textContent = "Yayınlanıyor...";
+
+    try {
+        const coords = await API.geocode(address);
+        const newJob = {
+            id: Date.now(),
+            ownerEmail: state.currentUser.email,
+            desc: desc,
+            address: address,
+            hourlyRate: hourlyRate,
+            description: description,
+            lat: coords ? coords.lat : null,
+            lon: coords ? coords.lon : null,
+            timestamp: Date.now(),
+            views: 0
+        };
+
+        const currentJobs = db.getJobs();
+        currentJobs.unshift(newJob);
+        db.saveJobs(currentJobs);
+        state.jobs = currentJobs;
+
+        jobDesc.value = '';
+        jobAddress.value = '';
+        jobHourlyRate.value = '';
+        jobDescription.value = '';
+        checkJobFormValidity();
+
+        renderJobs(state.jobs);
+        switchView('homeView');
+    } catch (err) {
+        jobFormError.textContent = 'İlan eklenirken bir hata oluştu.';
+    } finally {
+        publishJobBtn.disabled = false;
+        publishJobBtn.textContent = "İlanı Yayınla";
+    }
+});
+
+jobList.addEventListener('click', function(e){
+    if(e.target.classList.contains('delete-btn')){
+        const id = e.target.getAttribute('data-id');
+        openDeleteModal(id);
+    } else if (e.target.classList.contains('job-details-btn')) {
+        const id = e.target.getAttribute('data-details-id');
+        openJobDetailsModal(id);
+    }
+});
+
+publicProfileJobList.addEventListener('click', function(e){
+    if(e.target.classList.contains('delete-btn')){
+        const id = e.target.getAttribute('data-id');
+        openDeleteModal(id);
+    } else if (e.target.classList.contains('job-details-btn')) {
+        const id = e.target.getAttribute('data-details-id');
+        openJobDetailsModal(id);
+    }
+});
+
+fabBtn.addEventListener('click', () => { switchView('feedbackView'); });
+
+backFromFeedbackBtn.addEventListener('click', () => {
+    switchView('homeView');
+});
+
+backFromPublicProfileBtn.addEventListener('click', () => {
+    switchView('homeView');
+});
+
+sendFeedbackBtn.addEventListener('click', () => {
+    if(!feedbackText.value.trim()) return;
+    sendFeedbackBtn.disabled = true;
+    sendFeedbackBtn.textContent = "Gönderiliyor...";
+    setTimeout(() => {
+        sendFeedbackBtn.disabled = false;
+        sendFeedbackBtn.textContent = "Gönder";
+        feedbackText.value = '';
+        feedbackMsg.textContent = 'Geri bildiriminiz için teşekkürler!';
+        feedbackMsg.style.color = 'var(--bright-green)';
+        setTimeout(() => { feedbackMsg.textContent = ''; }, 3000);
+    }, 800);
+});
+
+feedbackText.addEventListener('input', function() {
+    if (this.value.trim().length > 0) {
+        sendFeedbackBtn.classList.add('active-typing');
+    } else {
+        sendFeedbackBtn.classList.remove('active-typing');
+    }
+});
+
+function renderConversations() {
+    if (state.isGuest || !state.currentUser) {
+        document.getElementById('conversationsList').innerHTML = '<p class="empty-msg">Mesajlarınızı görüntülemek için lütfen hesap oluşturun veya giriş yapın.</p>';
+        document.getElementById('chatBoxContainer').classList.add('hidden');
+        return;
+    }
+    const allMsgs = db.getMessages();
+    const myMsgs = allMsgs.filter(m => m.senderEmail === state.currentUser.email || m.receiverEmail === state.currentUser.email);
+
+    if (myMsgs.length === 0 && !currentChatTarget) {
+        document.getElementById('conversationsList').innerHTML = '<p class="empty-msg">Henüz hiç mesajınız bulunmuyor.</p>';
+        document.getElementById('conversationsList').classList.remove('hidden');
+        document.getElementById('chatBoxContainer').classList.add('hidden');
+        return;
+    }
+
+    const threads = {};
+    myMsgs.forEach(m => {
+        const other = m.senderEmail === state.currentUser.email ? m.receiverEmail : m.senderEmail;
+        const key = other + '_' + (m.jobId || 'genel');
+        if (!threads[key]) {
+            threads[key] = { otherEmail: other, jobId: m.jobId, jobTitle: m.jobTitle, lastMsg: m };
+        }
+        if (m.timestamp > threads[key].lastMsg.timestamp) {
+            threads[key].lastMsg = m;
+        }
+    });
+
+    if (!currentChatTarget) {
+        document.getElementById('conversationsList').classList.remove('hidden');
+        document.getElementById('chatBoxContainer').classList.add('hidden');
+
+        const users = db.getUsers();
+        let html = '';
+        Object.keys(threads).forEach(key => {
+            const t = threads[key];
+            const otherUser = users.find(u => u.email === t.otherEmail);
+            const name = otherUser ? (otherUser.username || otherUser.name) : t.otherEmail;
+            html += `
+            <div class="job-card" style="cursor:pointer;" onclick="openChatWithUser('${t.otherEmail}', '${t.jobId}', '${t.jobTitle || 'İlan'}')">
+                <div style="flex:1;">
+                    <h4 style="margin:0 0 4px 0; font-size:1rem;">${escapeHtml(name)} <span style="font-size:0.8rem; font-weight:normal; color:var(--text-muted);">(${escapeHtml(t.jobTitle || 'İlan')})</span></h4>
+                    <p style="margin:0; font-size:0.85rem; color:var(--text-muted);">${escapeHtml(t.lastMsg.text)}</p>
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${timeAgo(t.lastMsg.timestamp)}</div>
+            </div>`;
+        });
+        document.getElementById('conversationsList').innerHTML = html || '<p class="empty-msg">Henüz hiç mesajınız bulunmuyor.</p>';
+    } else {
+        renderActiveChat();
+    }
+}
+
+function openChatWithUser(otherEmail, jobId, jobTitle) {
+    currentChatTarget = { otherEmail, jobId, jobTitle };
+    switchView('messagesView');
+    renderActiveChat();
+}
+
+function renderActiveChat() {
+    if (!currentChatTarget || !state.currentUser) return;
+    document.getElementById('conversationsList').classList.add('hidden');
+    document.getElementById('chatBoxContainer').classList.remove('hidden');
+
+    const users = db.getUsers();
+    const otherUser = users.find(u => u.email === currentChatTarget.otherEmail);
+    const otherName = otherUser ? (otherUser.username || otherUser.name) : currentChatTarget.otherEmail;
+
+    document.getElementById('chatHeaderTitle').textContent = `${otherName} (${currentChatTarget.jobTitle || 'İlan'})`;
+
+    const allMsgs = db.getMessages();
+    const threadMsgs = allMsgs.filter(m => 
+        (m.senderEmail === state.currentUser.email && m.receiverEmail === currentChatTarget.otherEmail && String(m.jobId) === String(currentChatTarget.jobId)) ||
+        (m.senderEmail === currentChatTarget.otherEmail && m.receiverEmail === state.currentUser.email && String(m.jobId) === String(currentChatTarget.jobId))
+    );
+
+    threadMsgs.sort((a,b) => a.timestamp - b.timestamp);
+
+    const chatList = document.getElementById('chatMessagesList');
+    if (threadMsgs.length === 0) {
+        chatList.innerHTML = '<p class="empty-msg" style="padding:10px;">Sohbeti başlatmak için aşağıdan mesaj yazın.</p>';
+    } else {
+        chatList.innerHTML = threadMsgs.map(m => {
+            const isMe = m.senderEmail === state.currentUser.email;
+            return `
+            <div style="align-self: ${isMe ? 'flex-end' : 'flex-start'}; max-width: 80%; background: ${isMe ? 'var(--bright-green)' : 'var(--surface)'}; color: ${isMe ? '#0a3a1f' : 'var(--text)'}; padding: 8px 12px; border-radius: 12px; font-size: 0.9rem; border: ${isMe ? 'none' : '1px solid var(--border)'};">
+                <div>${escapeHtml(m.text)}</div>
+                <div style="font-size: 0.65rem; text-align: right; margin-top: 2px; opacity: 0.8;">${timeAgo(m.timestamp)}</div>
+            </div>`;
+        }).join('');
+    }
+    chatList.scrollTop = chatList.scrollHeight;
+}
+
+document.getElementById('backToConversationsBtn').addEventListener('click', function() {
+    currentChatTarget = null;
+    renderConversations();
+});
+
+document.getElementById('sendChatMsgBtn').addEventListener('click', function() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if(!text || !currentChatTarget || !state.currentUser) return;
+
+    const newMsg = {
+        id: Date.now(),
+        senderEmail: state.currentUser.email,
+        receiverEmail: currentChatTarget.otherEmail,
+        jobId: currentChatTarget.jobId,
+        jobTitle: currentChatTarget.jobTitle,
+        text: text,
+        timestamp: Date.now()
+    };
+
+    const msgs = db.getMessages();
+    msgs.push(newMsg);
+    db.saveMessages(msgs);
+
+    input.value = '';
+    renderActiveChat();
+});
+
+checkQuickLogin();
+
+</script>
+</body>
+</html>
